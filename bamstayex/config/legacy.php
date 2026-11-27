@@ -1,0 +1,30 @@
+<?php
+
+return [
+    'routes' => [
+        '/' => 'index.php',
+        '/index.php' => 'index.php',
+        '/login.php' => 'login.php',
+        '/register.php' => 'register.php',
+        '/dashboard.php' => 'dashboard.php',
+        '/logout.php' => 'logout.php',
+        '/change_password.php' => 'change_password.php',
+        '/forgot_password.php' => 'forgot_password.php',
+        '/reset_password.php' => 'reset_password.php',
+        '/tenant_worksheet.php' => 'tenant_worksheet.php',
+        '/bamstay-login' => 'bamstay-login/index.php',
+        '/bamstay-login/index.php' => 'bamstay-login/index.php',
+        '/api/chat.php' => 'api/chat.php',
+        '/api/digital_id_photo.php' => 'api/digital_id_photo.php',
+        '/api/payments.php' => 'api/payments.php',
+        '/api/profile_photo.php' => 'api/profile_photo.php',
+        '/api/property_features.php' => 'api/property_features.php',
+        '/api/registration_requests.php' => 'api/registration_requests.php',
+        '/api/room_photo.php' => 'api/room_photo.php',
+        '/api/rooms.php' => 'api/rooms.php',
+        '/api/tenant_portal.php' => 'api/tenant_portal.php',
+        '/api/tenants.php' => 'api/tenants.php',
+        '/api/tenant_worksheet.php' => 'api/tenant_worksheet.php',
+        '/api/tenant_worksheets.php' => 'api/tenant_worksheets.php',
+    ],
+];

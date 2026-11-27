@@ -1,0 +1,15 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\. - [F,NC,L]
+    RewriteRule ^(?:vendor|storage|private|database|migrations|tools|config|bootstrap|app|routes|resources|tests|includes|node_modules)(?:/|$) - [F,NC,L]
+    RewriteRule ^(?:artisan|composer\.(?:json|lock)|database\.sql|phpunit\.xml|README\.md|config(?:\.example)?\.php)$ - [F,NC,L]
+    RewriteRule ^ public/index.php [END]
+</IfModule>
+
+<IfModule mod_authz_core.c>
+    <FilesMatch "(^\.|^(?:artisan|composer\.(?:json|lock)|database\.sql|phpunit\.xml|README\.md|config(?:\.example)?\.php)$)">
+        Require all denied
+    </FilesMatch>
+</IfModule>

@@ -1,0 +1,2724 @@
+﻿/* Tailwind v4 source for BAMStay dashboard and tenant portal.
+   Core shell + common components first (cards, buttons, forms, tables, badges, nav).
+   Rebuild: npx @tailwindcss/cli -i assets/css/dashboard-tailwind.input.css -o assets/css/dashboard-tailwind.css --minify
+*/
+@import "tailwindcss" source(none);
+
+@source "../../dashboard.php";
+@source "../../change_password.php";
+@source "../../login.php";
+@source "../../forgot_password.php";
+@source "../../assets/js/dashboard.js";
+
+@theme inline {
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --color-wine: #7a2744;
+  --color-wine-dark: #4f182d;
+  --color-wine-soft: #f6eaef;
+  --color-canvas: #f6f3f4;
+  --color-paper: #ffffff;
+  --color-ink: #241d21;
+  --color-muted: #7f7479;
+  --color-success: #248a63;
+  --color-warning: #b87917;
+  --color-danger: #c14957;
+}
+
+/* Preserve current dashboard design (core shell/components) while enabling Tailwind utilities. */
+@import "./dashboard.css";
+@import "./portal-theme.css";
+
+@layer components {
+  /* Tailwind component aliases for common dashboard elements (progressive conversion) */
+  .tw-card {
+    @apply rounded-[14px] bg-white/5 p-4 shadow-[inset_0_1px_0_rgba(255,255,255,.06),0_10px_30px_-18px_rgba(0,0,0,.5)] backdrop-blur-xl;
+  }
+  .tw-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3.5 py-2 text-[11px] font-semibold tracking-[0.01em] transition-colors duration-150;
+  }
+  .tw-btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3.5 py-2 text-[11px] font-semibold tracking-[0.01em] transition-colors duration-150 bg-[#dfa53d] text-[#2b1b0a] hover:bg-[#cb9029];
+  }
+  .tw-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-[10px] px-3.5 py-2 text-[11px] font-semibold tracking-[0.01em] transition-colors duration-150 bg-transparent text-white/70 hover:bg-white/10 hover:text-white;
+  }
+  .tw-badge {
+    @apply inline-flex items-center rounded-full px-2.5 py-1 text-[10px] font-semibold;
+  }
+  .tw-input {
+    @apply w-full rounded-[10px] bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/40 outline-none focus:ring-2 focus:ring-[rgba(122,39,68,.35)];
+  }
+  .tw-table-wrap {
+    @apply overflow-x-auto rounded-xl;
+  }
+}
+
+/* History/change-log and macOS portal layout fixes (ensure last panel is fully visible) */
+body.macos-portal .portal-shell {
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+body.macos-portal .workspace {
+  min-height: 0 !important;
+  height: 100% !important;
+  overflow: hidden !important;
+}
+body.macos-portal .page-content {
+  min-height: 0 !important;
+  max-height: 100%;
+  height: auto;
+  overflow-y: auto !important;
+  overflow-x: auto !important;
+  padding-left: 34px !important;
+  padding-right: 30px !important;
+  padding-bottom: 32px !important;
+  box-sizing: border-box;
+}
+/* Override the tighter macos-window rule from dashboard.css for a proper sidebar gap */
+body.macos-portal .macos-window .page-content {
+  padding-left: 34px !important;
+  padding-right: 30px !important;
+}
+body.macos-portal .page-content .panel,
+body.macos-portal .page-content .table-wrap {
+  max-width: 100%;
+}
+body.macos-portal .page-content .table-wrap {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+.page-content > .panel:last-child,
+.page-content > *:last-child {
+  margin-bottom: 4px;
+}
+
+.history-table-wrap {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+.history-table {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+  white-space: normal !important;
+}
+.history-table th,
+.history-table td {
+  white-space: normal !important;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+.history-table th:nth-child(1),
+.history-table td:nth-child(1) { width: 150px; min-width: 150px; }
+.history-table th:nth-child(2),
+.history-table td:nth-child(2) { width: 110px; min-width: 110px; }
+.history-table th:nth-child(3),
+.history-table td:nth-child(3) { width: 170px; min-width: 170px; }
+.history-table th:nth-child(4),
+.history-table td:nth-child(4) { width: 180px; min-width: 180px; }
+.history-table th:nth-child(5),
+.history-table td:nth-child(5) { width: 200px; min-width: 200px; }
+.history-table th:nth-child(6),
+.history-table td:nth-child(6) { width: auto; min-width: 240px; }
+.history-table th:nth-child(7),
+.history-table td:nth-child(7) { width: 1%; white-space: nowrap !important; }
+.history-table td .table-subtext {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.35;
+  white-space: normal;
+}
+.history-table td .btn {
+  white-space: nowrap;
+}
+.stats-grid:has(> :only-child) {
+  grid-template-columns: minmax(min(100%, 220px), 320px) !important;
+}
+
+
+/* Prevent right-side clipping/cutoff of cards containing wide tables (e.g. History) */
+body.macos-portal .page-content,
+body.macos-portal .workspace,
+body.macos-portal .portal-shell {
+  min-width: 0 !important;
+}
+body.macos-portal .page-content .panel,
+body.macos-portal .page-content .panel-body,
+body.macos-portal .page-content .table-wrap,
+body.macos-portal .page-content .history-table-wrap {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box;
+}
+body.macos-portal .page-content .panel {
+  overflow: hidden;
+}
+body.macos-portal .page-content .table-wrap,
+body.macos-portal .page-content .history-table-wrap {
+  display: block;
+  width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+body.macos-portal .page-content .table-wrap > table,
+body.macos-portal .page-content .history-table-wrap > table {
+  max-width: none;
+}
+/* Light mode macOS portal: light glass, dark text */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(255,255,255,.78) 0%, rgba(255,255,255,.62) 100%) !important;
+  box-shadow: 0 30px 80px -20px rgba(60,20,35,.25), 0 0 0 1px rgba(255,255,255,.7), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+:root[data-theme="light"] body.macos-portal .macos-titlebar { background: rgba(255,255,255,.55) !important; border-bottom: 1px solid rgba(118,24,57,.08) !important; }
+:root[data-theme="light"] body.macos-portal .macos-window-title { color: #4a3b42 !important; }
+:root[data-theme="light"] body.macos-portal .sidebar { background: rgba(255,255,255,.45) !important; box-shadow: inset -1px 0 0 rgba(118,24,57,.08) !important; }
+:root[data-theme="light"] body.macos-portal .topbar { background: rgba(255,255,255,.35) !important; box-shadow: inset 0 -1px 0 rgba(118,24,57,.06) !important; }
+:root[data-theme="light"] body.macos-portal .brand-copy strong { color: #3b1828 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .brand-mark--k { background: linear-gradient(180deg, rgba(122,39,68,.95) 0%, rgba(79,24,45,.95) 100%) !important; color: #fff !important; }
+:root[data-theme="light"] body.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal .side-link .side-link-label,
+:root[data-theme="light"] body.macos-portal .side-link span { color: #4a3b42 !important; font-weight: 500 !important; text-shadow: none !important; opacity: 1 !important; }
+:root[data-theme="light"] body.macos-portal .side-link .nav-icon,
+:root[data-theme="light"] body.macos-portal .nav-icon { color: #7a2744 !important; opacity: .85 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .side-link:hover,
+:root[data-theme="light"] body.macos-portal .side-link.active { background: rgba(122,39,68,.10) !important; color: #3b1828 !important; }
+:root[data-theme="light"] body.macos-portal .side-link:hover .side-link-label,
+:root[data-theme="light"] body.macos-portal .side-link.active .side-link-label,
+:root[data-theme="light"] body.macos-portal .side-link:hover span,
+:root[data-theme="light"] body.macos-portal .side-link.active span { color: #3b1828 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .side-link:hover .nav-icon,
+:root[data-theme="light"] body.macos-portal .side-link.active .nav-icon { color: #7a2744 !important; opacity: 1 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .nav-group-label { color: #8a7a82 !important; text-shadow: none !important; opacity: 1 !important; }
+:root[data-theme="light"] body.macos-portal .user-mini-copy strong { color: #2d2228 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .user-mini-copy small { color: #7a6d74 !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .sidebar-collapse-toggle { color: #5a4d54 !important; background: rgba(255,255,255,.55) !important; border: 1px solid rgba(118,24,57,.12) !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .sidebar-collapse-toggle svg,
+:root[data-theme="light"] body.macos-portal .sidebar-collapse-toggle svg * { color: #5a4d54 !important; stroke: currentColor !important; }
+:root[data-theme="light"] body.macos-portal .sidebar-collapse-toggle:hover { background: rgba(122,39,68,.08) !important; color: #7a2744 !important; }
+:root[data-theme="light"] body.macos-portal .topbar .icon-button,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button,
+:root[data-theme="light"] body.macos-portal .topbar .theme-toggle,
+:root[data-theme="light"] body.macos-portal .topbar .mobile-menu { color: #5a4d54 !important; background: rgba(255,255,255,.55) !important; border: 1px solid rgba(118,24,57,.08) !important; text-shadow: none !important; box-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .topbar .icon-button svg,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button svg,
+:root[data-theme="light"] body.macos-portal .topbar .theme-toggle svg,
+:root[data-theme="light"] body.macos-portal .topbar .mobile-menu svg,
+:root[data-theme="light"] body.macos-portal .topbar .icon-button svg *,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button svg *,
+:root[data-theme="light"] body.macos-portal .topbar .theme-toggle svg * { color: #5a4d54 !important; stroke: currentColor !important; filter: none !important; opacity: 1 !important; }
+:root[data-theme="light"] body.macos-portal .topbar .icon-button:hover,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button:hover,
+:root[data-theme="light"] body.macos-portal .topbar .theme-toggle:hover { color: #7a2744 !important; background: rgba(122,39,68,.08) !important; }
+:root[data-theme="light"] body.macos-portal .topbar .icon-button:hover svg,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button:hover svg,
+:root[data-theme="light"] body.macos-portal .topbar .icon-button:hover svg *,
+:root[data-theme="light"] body.macos-portal .topbar .notification-button:hover svg * { color: #7a2744 !important; stroke: currentColor !important; }
+:root[data-theme="light"] body.macos-portal .btn-light,
+:root[data-theme="light"] body.macos-portal .btn-soft,
+:root[data-theme="light"] body.macos-portal .filter-button,
+:root[data-theme="light"] body.macos-portal .icon-action,
+:root[data-theme="light"] body.macos-portal .btn-ghost,
+:root[data-theme="light"] body.macos-portal .pill-action { background: rgba(255,255,255,.66) !important; color: #4a3b42 !important; border: 1px solid rgba(118,24,57,.10) !important; box-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .btn-light:hover,
+:root[data-theme="light"] body.macos-portal .btn-soft:hover,
+:root[data-theme="light"] body.macos-portal .filter-button:hover,
+:root[data-theme="light"] body.macos-portal .icon-action:hover,
+:root[data-theme="light"] body.macos-portal .btn-ghost:hover,
+:root[data-theme="light"] body.macos-portal .pill-action:hover { background: rgba(255,255,255,.9) !important; color: #7a2744 !important; }
+:root[data-theme="light"] body.macos-portal .btn-primary { background: #dfa53d !important; color: #2b1b0a !important; border: 1px solid rgba(94,60,8,.16) !important; box-shadow: 0 2px 8px -2px rgba(0,0,0,.28) !important; text-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .topbar .btn-primary.topbar-primary { background: #dfa53d !important; color: #2b1b0a !important; }
+:root[data-theme="light"] body.macos-portal .search-box,
+:root[data-theme="light"] body.macos-portal .form-field input,
+:root[data-theme="light"] body.macos-portal .form-field select,
+:root[data-theme="light"] body.macos-portal .form-field textarea,
+:root[data-theme="light"] body.macos-portal .inline-control { background: rgba(255,255,255,.72) !important; color: #2d2228 !important; border: 1px solid rgba(118,24,57,.10) !important; box-shadow: none !important; }
+:root[data-theme="light"] body.macos-portal .search-box input { color: #2d2228 !important; background: transparent !important; }
+:root[data-theme="light"] body.macos-portal .search-box input::placeholder,
+:root[data-theme="light"] body.macos-portal .form-field input::placeholder,
+:root[data-theme="light"] body.macos-portal .form-field textarea::placeholder { color: #8a7d83 !important; }
+:root[data-theme="light"] body.macos-portal .search-box svg,
+:root[data-theme="light"] body.macos-portal .search-box-icon { color: #7a6d74 !important; }
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .review-card,
+:root[data-theme="light"] body.macos-portal .maintenance-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal .table-wrap { background: rgba(255,255,255,.72) !important; color: #3b3036 !important; border: 1px solid rgba(118,24,57,.06) !important; box-shadow: 0 8px 24px -16px rgba(60,20,35,.12) !important; }
+:root[data-theme="light"] body.macos-portal h1,
+:root[data-theme="light"] body.macos-portal h2,
+:root[data-theme="light"] body.macos-portal h3,
+:root[data-theme="light"] body.macos-portal h4,
+:root[data-theme="light"] body.macos-portal .page-heading h1,
+:root[data-theme="light"] body.macos-portal .panel-head h2,
+:root[data-theme="light"] body.macos-portal .section-title,
+:root[data-theme="light"] body.macos-portal .stat-value,
+:root[data-theme="light"] body.macos-portal strong { color: #241b20 !important; }
+:root[data-theme="light"] body.macos-portal .page-subtitle,
+:root[data-theme="light"] body.macos-portal .panel-head p,
+:root[data-theme="light"] body.macos-portal .stat-label,
+:root[data-theme="light"] body.macos-portal .stat-top,
+:root[data-theme="light"] body.macos-portal .stat-note,
+:root[data-theme="light"] body.macos-portal .table-subtext,
+:root[data-theme="light"] body.macos-portal .muted,
+:root[data-theme="light"] body.macos-portal th { color: #7a6d74 !important; }
+:root[data-theme="light"] body.macos-portal td,
+:root[data-theme="light"] body.macos-portal .page-content p,
+:root[data-theme="light"] body.macos-portal .page-content li,
+:root[data-theme="light"] body.macos-portal .page-content span,
+:root[data-theme="light"] body.macos-portal .page-content label { color: inherit; }
+:root[data-theme="light"] body.macos-portal th { background: rgba(122,39,68,.04) !important; color: #6b5c63 !important; }
+:root[data-theme="light"] body.macos-portal .text-link { color: #7a2744 !important; }
+:root[data-theme="light"] body.macos-portal .avatar { background: rgba(122,39,68,.12) !important; color: #7a2744 !important; }
+:root[data-theme="light"] body.macos-portal .topbar .btn-primary.topbar-primary svg,
+:root[data-theme="light"] body.macos-portal .topbar .btn-primary.topbar-primary svg * { color: #2b1b0a !important; stroke: currentColor !important; }
+:root[data-theme="light"] body.macos-portal .theme-toggle-track { background: rgba(122,39,68,.08) !important; }
+:root[data-theme="light"] body.macos-portal .theme-icon,
+:root[data-theme="light"] body.macos-portal .theme-icon-sun,
+:root[data-theme="light"] body.macos-portal .theme-icon-moon { color: #5a4d54 !important; stroke: currentColor !important; fill: none !important; }
+:root[data-theme="light"] body.macos-portal,
+:root[data-theme="light"] body.macos-portal .page-content,
+:root[data-theme="light"] body.macos-portal .side-nav,
+:root[data-theme="light"] body.macos-portal .table-wrap { scrollbar-color: rgba(122,39,68,.25) transparent; }
+:root[data-theme="light"] body.macos-portal *::-webkit-scrollbar-thumb { background-color: rgba(122,39,68,.22) !important; }
+
+
+/* Primary buttons share the solid warm-gold treatment defined in portal-theme.css;
+   keep their icons dark in both themes. */
+body.macos-portal .topbar .btn-primary.topbar-primary svg,
+body.macos-portal .topbar .btn-primary.topbar-primary svg *,
+:root[data-theme="dark"] body.macos-portal .topbar .btn-primary.topbar-primary svg *,
+:root[data-theme="light"] body.macos-portal .topbar .btn-primary.topbar-primary svg * {
+  color: #2b1b0a !important;
+  stroke: currentColor !important;
+}
+
+
+/* Light mode: macOS dashboard content (stat cards, panels, chart labels) */
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse {
+  background: rgba(255,255,255,.72) !important;
+  border: 1px solid rgba(118,24,57,.08) !important;
+  box-shadow: 0 8px 24px -16px rgba(60,20,35,.12) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-stat-label { color: #8a7d83 !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-value { color: #241b20 !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-note { color: #7a6d74 !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-note--up { color: #1f8a5f !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-note--warn { color: #c1623e !important; }
+:root[data-theme="light"] body.macos-portal .mac-panel-title { color: #241b20 !important; }
+:root[data-theme="light"] body.macos-portal .mac-panel-sub { color: #7a6d74 !important; }
+:root[data-theme="light"] body.macos-portal .mac-panel-badge {
+  color: #6b5c63 !important;
+  background: rgba(118,24,57,.06) !important;
+  border: 1px solid rgba(118,24,57,.08) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-panel-badge--count {
+  color: #a5532d !important;
+  background: rgba(255,140,90,.16) !important;
+  border-color: rgba(255,140,90,.24) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-action-item { border-bottom-color: rgba(118,24,57,.08) !important; }
+:root[data-theme="light"] body.macos-portal .mac-action-check { border-color: rgba(118,24,57,.28) !important; }
+:root[data-theme="light"] body.macos-portal .mac-action-label { color: #3b3036 !important; }
+:root[data-theme="light"] body.macos-portal .mac-action-detail { color: #8a7d83 !important; }
+:root[data-theme="light"] body.macos-portal .mac-pill-btn {
+  color: #4a3b42 !important;
+  background: rgba(255,255,255,.66) !important;
+  border: 1px solid rgba(118,24,57,.12) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-pill-btn:hover { background: rgba(255,255,255,.9) !important; color: #7a2744 !important; }
+:root[data-theme="light"] body.macos-portal .mac-collapse-head { color: #241b20 !important; }
+:root[data-theme="light"] body.macos-portal .mac-collapse-meta,
+:root[data-theme="light"] body.macos-portal .mac-collapse-chev { color: #8a7d83 !important; }
+:root[data-theme="light"] body.macos-portal .mac-collapse-body { color: #4a3b42 !important; }
+:root[data-theme="light"] body.macos-portal .mac-empty-note { color: #8a7d83 !important; }
+:root[data-theme="light"] body.macos-portal .mac-chart-svg g[fill] { fill: rgba(60,50,55,.55) !important; }
+:root[data-theme="light"] body.macos-portal .mac-chart-svg text { fill: rgba(60,50,55,.55) !important; }
+
+
+/* Light mode GLASS: same frosted look as dark mode, in light colors */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(255,255,255,.58) 0%, rgba(255,255,255,.38) 42%, rgba(255,255,255,.46) 100%), rgba(255,255,255,.18) !important;
+  backdrop-filter: blur(30px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.5) !important;
+  border: 1px solid rgba(255,255,255,.85) !important;
+  box-shadow: 0 36px 90px -32px rgba(74,15,35,.28), 0 12px 32px -18px rgba(74,15,35,.14), 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+:root[data-theme="light"] body.macos-portal .macos-titlebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .sidebar {
+  background: linear-gradient(180deg, rgba(255,255,255,.52) 0%, rgba(255,255,255,.26) 100%) !important;
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  border-color: rgba(255,255,255,.6) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85) !important;
+}
+:root[data-theme="light"] body.macos-portal .macos-titlebar { border-bottom: 1px solid rgba(118,24,57,.08) !important; }
+:root[data-theme="light"] body.macos-portal .topbar { border-bottom: 1px solid rgba(118,24,57,.08) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.85) !important; }
+:root[data-theme="light"] body.macos-portal .sidebar { border-right: 1px solid rgba(118,24,57,.08) !important; box-shadow: inset -1px 0 0 rgba(255,255,255,.7) !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .room-card {
+  background: linear-gradient(180deg, rgba(255,255,255,.66) 0%, rgba(255,255,255,.38) 100%) !important;
+  backdrop-filter: blur(18px) saturate(1.35) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35) !important;
+  border: 1px solid rgba(255,255,255,.78) !important;
+  box-shadow: 0 14px 38px -20px rgba(74,15,35,.18), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-pill-btn,
+:root[data-theme="light"] body.macos-portal .search-box,
+:root[data-theme="light"] body.macos-portal .form-field input,
+:root[data-theme="light"] body.macos-portal .form-field select,
+:root[data-theme="light"] body.macos-portal .form-field textarea,
+:root[data-theme="light"] body.macos-portal .inline-control {
+  background: rgba(255,255,255,.55) !important;
+  backdrop-filter: blur(12px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.3) !important;
+  border: 1px solid rgba(255,255,255,.8) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 4px 14px -8px rgba(74,15,35,.14) !important;
+}
+
+
+/* Light mode: richer glass scene so the window reads like the dark design (inverted) */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(48% 42% at 6% 0%, rgba(206, 118, 154, .72) 0%, rgba(206, 118, 154, 0) 64%),
+    radial-gradient(44% 40% at 98% 100%, rgba(190, 110, 138, .62) 0%, rgba(190, 110, 138, 0) 62%),
+    radial-gradient(34% 30% at 66% 8%, rgba(238, 170, 196, .6) 0%, rgba(238, 170, 196, 0) 66%),
+    linear-gradient(150deg, #fbe9f0 0%, #f4d9e4 52%, #efd2dc 100%);
+  --orb-a: radial-gradient(circle, rgba(208, 96, 138, .55) 0%, rgba(208, 96, 138, 0) 70%);
+  --orb-b: radial-gradient(circle, rgba(180, 96, 124, .5) 0%, rgba(180, 96, 124, 0) 70%);
+}
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos {
+  background: var(--scene-bg) !important;
+}
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(255,255,255,.72) 0%, rgba(255,255,255,.48) 42%, rgba(255,255,255,.58) 100%), rgba(255,255,255,.26) !important;
+  border: 1px solid rgba(255,255,255,.92) !important;
+  box-shadow: 0 44px 100px -34px rgba(74,15,35,.34), 0 18px 44px -22px rgba(74,15,35,.18), 0 0 0 1px rgba(255,255,255,.6), inset 0 1px 0 rgba(255,255,255,.98) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .table-wrap {
+  background: linear-gradient(180deg, rgba(255,255,255,.7) 0%, rgba(255,255,255,.42) 100%) !important;
+  border: 1px solid rgba(255,255,255,.88) !important;
+  box-shadow: 0 16px 40px -20px rgba(74,15,35,.2), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+
+
+/* Light mode: rose-tinted glass to mirror the burgundy tint of dark mode */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background:
+    linear-gradient(180deg, rgba(255,252,253,.74) 0%, rgba(252,240,245,.52) 42%, rgba(250,235,242,.6) 100%),
+    rgba(255,248,251,.28) !important;
+  backdrop-filter: blur(36px) saturate(1.6) !important;
+  -webkit-backdrop-filter: blur(36px) saturate(1.6) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .table-wrap {
+  background: linear-gradient(180deg, rgba(255,252,253,.74) 0%, rgba(252,238,244,.46) 100%) !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+}
+
+
+/* ===== FINAL light theme: rose glass (not white), matching dark design structure ===== */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(52% 44% at 4% 0%, rgba(180, 62, 108, .78) 0%, rgba(180, 62, 108, 0) 62%),
+    radial-gradient(46% 42% at 98% 100%, rgba(160, 70, 100, .68) 0%, rgba(160, 70, 100, 0) 60%),
+    radial-gradient(36% 32% at 62% 8%, rgba(224, 140, 172, .62) 0%, rgba(224, 140, 172, 0) 64%),
+    linear-gradient(150deg, #f6dae6 0%, #eecbd9 52%, #e7c0d0 100%);
+  --orb-a: radial-gradient(circle, rgba(190, 70, 115, .6) 0%, rgba(190, 70, 115, 0) 70%);
+  --orb-b: radial-gradient(circle, rgba(160, 70, 100, .55) 0%, rgba(160, 70, 100, 0) 70%);
+}
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background:
+    linear-gradient(180deg, rgba(255, 232, 244, .66) 0%, rgba(250, 214, 232, .5) 44%, rgba(246, 205, 226, .58) 100%),
+    rgba(248, 222, 236, .3) !important;
+  backdrop-filter: blur(34px) saturate(1.5) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(1.5) !important;
+  border: 1px solid rgba(255, 245, 250, .85) !important;
+  box-shadow: 0 40px 96px -32px rgba(90, 20, 55, .38), 0 16px 40px -20px rgba(90, 20, 55, .22), 0 0 0 1px rgba(255,255,255,.5), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+:root[data-theme="light"] body.macos-portal .macos-titlebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .sidebar {
+  background: linear-gradient(180deg, rgba(255, 238, 247, .5) 0%, rgba(248, 220, 234, .34) 100%) !important;
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  border-color: rgba(255,255,255,.5) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .room-card {
+  background: linear-gradient(180deg, rgba(255, 240, 248, .62) 0%, rgba(250, 224, 238, .44) 100%) !important;
+  backdrop-filter: blur(20px) saturate(1.4) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.4) !important;
+  border: 1px solid rgba(255, 248, 252, .85) !important;
+  box-shadow: 0 14px 36px -18px rgba(90,20,55,.2), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+
+
+/* ===== STRONG light glassmorphism: clearly rose-tinted frosted panels ===== */
+:root[data-theme=light] body.macos-portal .portal-scene,
+:root[data-theme=light] body.macos-portal .portal-scene--macos {
+  background:
+    radial-gradient(52% 44% at 4% 0%, rgba(166, 48, 96, .82) 0%, rgba(166, 48, 96, 0) 62%),
+    radial-gradient(46% 42% at 98% 100%, rgba(150, 60, 92, .72) 0%, rgba(150, 60, 92, 0) 60%),
+    radial-gradient(36% 32% at 62% 8%, rgba(220, 120, 160, .66) 0%, rgba(220, 120, 160, 0) 64%),
+    linear-gradient(150deg, #f2c9da 0%, #e9b8cc 52%, #e0a9c0 100%) !important;
+}
+:root[data-theme=light] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, #fce1efd9 0%, #f8d2e4bf 44%, #f5c9ddcc 100%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(1.7) !important;
+  backdrop-filter: blur(40px) saturate(1.7) !important;
+  border: 1px solid #fff5faeb !important;
+  box-shadow: 0 44px 100px -30px #5a143761, 0 16px 40px -18px #5a143732, 0 0 0 1px #ffffff80, inset 0 1px 0 #fffffff2 !important;
+}
+:root[data-theme=light] body.macos-portal .macos-titlebar,
+:root[data-theme=light] body.macos-portal .topbar,
+:root[data-theme=light] body.macos-portal .sidebar {
+  background: linear-gradient(180deg, #ffeff7b3 0%, #f9dcea8c 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.5) !important;
+  backdrop-filter: blur(24px) saturate(1.5) !important;
+}
+:root[data-theme=light] body.macos-portal .mac-stat-card,
+:root[data-theme=light] body.macos-portal .mac-panel,
+:root[data-theme=light] body.macos-portal .mac-collapse,
+:root[data-theme=light] body.macos-portal .panel,
+:root[data-theme=light] body.macos-portal .stat-card,
+:root[data-theme=light] body.macos-portal .table-wrap,
+:root[data-theme=light] body.macos-portal .info-card,
+:root[data-theme=light] body.macos-portal .room-card {
+  background: linear-gradient(180deg, #fff0f8cc 0%, #fadfeb99 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.45) !important;
+  backdrop-filter: blur(22px) saturate(1.45) !important;
+  border: 1px solid #fff8fcdf !important;
+  box-shadow: 0 14px 36px -18px #5a143736, inset 0 1px 0 #ffffffeb !important;
+}
+
+
+/* ===== NEUTRAL light glassmorphism: white/silver, no pink (final override) ===== */
+:root[data-theme=light] body.macos-portal {
+  --scene-bg:
+    radial-gradient(50% 44% at 6% 0%, rgba(190,196,206,.55) 0%, rgba(190,196,206,0) 64%),
+    radial-gradient(46% 42% at 96% 100%, rgba(176,184,196,.5) 0%, rgba(176,184,196,0) 62%),
+    radial-gradient(36% 32% at 64% 10%, rgba(214,220,230,.5) 0%, rgba(214,220,230,0) 66%),
+    linear-gradient(150deg, #eef0f4 0%, #e6e9ef 52%, #dfe3ea 100%);
+  --orb-a: radial-gradient(circle, rgba(170,180,195,.45) 0%, rgba(170,180,195,0) 70%);
+  --orb-b: radial-gradient(circle, rgba(160,172,188,.4) 0%, rgba(160,172,188,0) 70%);
+}
+:root[data-theme=light] body.macos-portal .portal-scene,
+:root[data-theme=light] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+
+:root[data-theme=light] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, #ffffffd9 0%, #f4f6f9c4 44%, #eef1f6d1 100%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(1.4) !important;
+  backdrop-filter: blur(40px) saturate(1.4) !important;
+  border: 1px solid #ffffffeb !important;
+  box-shadow: 0 44px 100px -32px rgba(40,50,70,.32), 0 16px 40px -18px rgba(40,50,70,.18), 0 0 0 1px rgba(255,255,255,.7), inset 0 1px 0 #fffffff2 !important;
+}
+:root[data-theme=light] body.macos-portal .macos-titlebar,
+:root[data-theme=light] body.macos-portal .topbar,
+:root[data-theme=light] body.macos-portal .sidebar {
+  background: linear-gradient(180deg, #ffffffb8 0%, #f1f4f996 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.35) !important;
+  backdrop-filter: blur(24px) saturate(1.35) !important;
+}
+:root[data-theme=light] body.macos-portal .macos-titlebar { border-bottom: 1px solid rgba(60,70,90,.1) !important; }
+:root[data-theme=light] body.macos-portal .topbar { border-bottom: 1px solid rgba(60,70,90,.1) !important; }
+:root[data-theme=light] body.macos-portal .sidebar { border-right: 1px solid rgba(60,70,90,.1) !important; }
+
+:root[data-theme=light] body.macos-portal .mac-stat-card,
+:root[data-theme=light] body.macos-portal .mac-panel,
+:root[data-theme=light] body.macos-portal .mac-collapse,
+:root[data-theme=light] body.macos-portal .panel,
+:root[data-theme=light] body.macos-portal .stat-card,
+:root[data-theme=light] body.macos-portal .table-wrap,
+:root[data-theme=light] body.macos-portal .info-card,
+:root[data-theme=light] body.macos-portal .room-card {
+  background: linear-gradient(180deg, #ffffffcc 0%, #f3f6fa99 100%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
+  backdrop-filter: blur(22px) saturate(1.35) !important;
+  border: 1px solid #ffffffeb !important;
+  box-shadow: 0 14px 36px -18px rgba(40,50,70,.18), inset 0 1px 0 #ffffffeb !important;
+}
+
+
+/* ===== light mode: warm wine scene that mirrors the dark design's burgundy atmosphere ===== */
+:root[data-theme=light] body.macos-portal {
+  --scene-bg:
+    radial-gradient(52% 46% at 6% 0%, rgba(150, 40, 92, .62) 0%, rgba(150, 40, 92, 0) 64%),
+    radial-gradient(48% 44% at 96% 100%, rgba(126, 48, 78, .58) 0%, rgba(126, 48, 78, 0) 62%),
+    radial-gradient(38% 34% at 64% 8%, rgba(226, 138, 167, .5) 0%, rgba(226, 138, 167, 0) 66%),
+    linear-gradient(150deg, #e3adbf 0%, #d494af 52%, #c47d9c 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(168, 52, 98, .5) 0%, rgba(168, 52, 98, 0) 70%);
+  --orb-b: radial-gradient(circle, rgba(126, 48, 78, .46) 0%, rgba(126, 48, 78, 0) 70%);
+}
+:root[data-theme=light] body.macos-portal .portal-scene,
+:root[data-theme=light] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+:root[data-theme=light] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, #ffffffed 0%, #f5f7fbd9 44%, #eef2f8e6 100%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(1.35) !important;
+  backdrop-filter: blur(40px) saturate(1.35) !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: 0 48px 110px -30px rgba(30,42,66,.42), 0 20px 48px -18px rgba(30,42,66,.24), 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 #ffffff !important;
+}
+:root[data-theme=light] body.macos-portal .macos-titlebar,
+:root[data-theme=light] body.macos-portal .topbar,
+:root[data-theme=light] body.macos-portal .sidebar {
+  background: linear-gradient(180deg, #ffffffcc 0%, #f0f4f9a8 100%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(1.3) !important;
+  backdrop-filter: blur(26px) saturate(1.3) !important;
+}
+:root[data-theme=light] body.macos-portal .mac-stat-card,
+:root[data-theme=light] body.macos-portal .mac-panel,
+:root[data-theme=light] body.macos-portal .mac-collapse,
+:root[data-theme=light] body.macos-portal .panel,
+:root[data-theme=light] body.macos-portal .stat-card,
+:root[data-theme=light] body.macos-portal .table-wrap,
+:root[data-theme=light] body.macos-portal .info-card,
+:root[data-theme=light] body.macos-portal .room-card {
+  background: linear-gradient(180deg, #ffffffdb 0%, #f2f6fbbf 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.3) !important;
+  backdrop-filter: blur(24px) saturate(1.3) !important;
+  border: 1px solid #ffffff !important;
+  box-shadow: 0 16px 40px -18px rgba(30,42,66,.22), inset 0 1px 0 #ffffff !important;
+}
+
+
+/* ===== Remove glow effects on text, badges, and icons (both themes) ===== */
+body.macos-portal *,
+body.macos-portal *::before,
+body.macos-portal *::after {
+  text-shadow: none !important;
+}
+body.macos-portal .status,
+body.macos-portal .status *,
+body.macos-portal .badge,
+body.macos-portal .mac-panel-badge,
+body.macos-portal .pill-action,
+body.macos-portal .pill-action *,
+body.macos-portal .pill-action-icon,
+body.macos-portal .nav-icon,
+body.macos-portal .side-link,
+body.macos-portal .theme-icon,
+body.macos-portal svg,
+body.macos-portal .btn,
+body.macos-portal .icon-button,
+body.macos-portal .icon-action,
+body.macos-portal .notification-button,
+body.macos-portal .sidebar-collapse-toggle {
+  filter: none !important;
+}
+body.macos-portal .status,
+body.macos-portal .status *,
+body.macos-portal .badge,
+body.macos-portal .mac-panel-badge,
+body.macos-portal .btn,
+body.macos-portal .btn:hover,
+body.macos-portal .btn:focus,
+body.macos-portal .btn:active,
+body.macos-portal .pill-action,
+body.macos-portal .pill-action:hover {
+  box-shadow: none !important;
+}
+
+/* ===== Nav count/badge pills: flat, no glow (final override, both themes) ===== */
+body.macos-portal .nav-count,
+body.macos-portal .nav-badge,
+body.macos-portal .count-badge,
+body.macos-portal .macos-window .nav-count,
+body.macos-portal .macos-window .nav-badge,
+body.macos-portal .macos-window .count-badge,
+:root[data-theme="dark"] body.macos-portal .nav-count,
+:root[data-theme="dark"] body.macos-portal .nav-badge,
+:root[data-theme="dark"] body.macos-portal .count-badge {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: rgba(255, 255, 255, 0.85) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+}
+
+/* ===== Quick search widget + command palette ===== */
+.quick-search-trigger {
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  overflow: hidden;
+  justify-content: flex-start !important;
+  white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: rgba(255, 255, 255, 0.62) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: none !important;
+  --quick-icon: rgba(255, 255, 255, 0.62);
+  transition: width .24s cubic-bezier(.22, 1, .36, 1), background-color .16s ease, color .16s ease, border-color .16s ease;
+}
+.quick-search-label, .quick-search-kbd {
+  opacity: 0;
+  flex: 0 0 auto;
+  transition: opacity .14s ease .06s;
+}
+.quick-search-trigger svg { color: var(--quick-icon, rgba(255,255,255,.62)) !important; }
+:root[data-theme="light"] .quick-search-trigger { --quick-icon: #2f3038 !important; }
+:root[data-theme="light"] .quick-search-trigger svg { stroke: #2f3038 !important; color: #2f3038 !important; }
+.quick-search-trigger:hover,
+.quick-search-trigger:focus-visible {
+  width: 190px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+.quick-search-trigger:hover .quick-search-label,
+.quick-search-trigger:hover .quick-search-kbd,
+.quick-search-trigger:focus-visible .quick-search-label,
+.quick-search-trigger:focus-visible .quick-search-kbd,
+.quick-search-trigger.is-active .quick-search-label,
+.quick-search-trigger.is-active .quick-search-kbd { opacity: 1; }
+.quick-search-trigger.is-active {
+  width: 190px !important;
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #fff !important;
+}
+:root[data-theme="light"] .quick-search-trigger.is-active {
+  background: rgba(255, 236, 246, 0.9) !important;
+  color: #3b1828 !important;
+}
+.quick-search-kbd {
+  font: 500 10px/1 "Poppins", sans-serif;
+  padding: 3px 5px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+  letter-spacing: .02em;
+}
+:root[data-theme="light"] .quick-search-trigger {
+  background: rgba(255, 226, 240, 0.62) !important;
+  color: #5d4952 !important;
+  border: 1px solid rgba(118, 24, 57, 0.12) !important;
+}
+:root[data-theme="light"] .quick-search-trigger:hover,
+:root[data-theme="light"] .quick-search-trigger:focus-visible {
+  background: rgba(255, 238, 247, 0.9) !important;
+  color: #3b1828 !important;
+  border-color: rgba(118, 24, 57, 0.18) !important;
+}
+:root[data-theme="light"] .quick-search-kbd { background: rgba(118, 24, 57, 0.08); color: #7f7479; }
+@media (prefers-reduced-motion: reduce) { .quick-search-trigger, .quick-search-label, .quick-search-kbd { transition: none !important; } }
+
+.quick-palette-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 12vh;
+  background: rgba(12, 6, 9, 0.55);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.quick-palette-backdrop[hidden] { display: none; }
+.quick-palette {
+  width: min(560px, calc(100vw - 32px));
+  overflow: hidden;
+  border-radius: 14px;
+  background: rgba(34, 26, 31, 0.42);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  animation: quick-palette-in .16s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes quick-palette-in {
+  from { opacity: 0; transform: translateY(-8px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.quick-palette-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.5);
+}
+.quick-palette-input-row input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #fff;
+  font: 400 14px/1.4 "Poppins", sans-serif;
+}
+.quick-palette-input-row input::placeholder { color: rgba(255, 255, 255, 0.35); }
+.quick-palette-esc {
+  font: 500 10px/1 "Poppins", sans-serif;
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.6);
+}
+.quick-palette-list { max-height: 360px; overflow-y: auto; padding: 8px; }
+.quick-palette-group {
+  padding: 8px 10px 4px;
+  color: rgba(255, 255, 255, 0.38);
+  font: 600 10px/1 "Poppins", sans-serif;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.quick-palette-item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  text-align: left;
+  cursor: pointer;
+}
+.quick-palette-item:hover, .quick-palette-item.selected { background: rgba(255, 255, 255, 0.09); }
+.quick-palette-item-icon {
+  display: inline-grid;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  place-items: center;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.07);
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 13px;
+}
+.quick-palette-item-label { flex: 1; font-size: 13px; font-weight: 500; }
+.quick-palette-item-enter { color: rgba(255, 255, 255, 0.3); font-size: 12px; }
+.quick-palette-empty { padding: 24px; text-align: center; color: rgba(255, 255, 255, 0.45); font-size: 12px; }
+.quick-palette-foot {
+  display: flex;
+  gap: 16px;
+  padding: 10px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 10px;
+}
+:root[data-theme="light"] .quick-palette {
+  background: rgba(250, 217, 233, 0.72);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  border-color: rgba(118, 24, 57, 0.18);
+  box-shadow: 0 40px 90px -30px rgba(90, 20, 55, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+:root[data-theme="light"] .quick-palette-input-row { border-bottom-color: rgba(118, 24, 57, 0.1); color: #9c9295; }
+:root[data-theme="light"] .quick-palette-input-row input { color: #352a2d; }
+:root[data-theme="light"] .quick-palette-input-row input::placeholder { color: #b7acb1; }
+:root[data-theme="light"] .quick-palette-esc { background: rgba(118, 24, 57, 0.08); color: #7f7479; }
+:root[data-theme="light"] .quick-palette-group { color: #a89ca2; }
+:root[data-theme="light"] .quick-palette-item { color: #4a3b42; }
+:root[data-theme="light"] .quick-palette-item:hover, :root[data-theme="light"] .quick-palette-item.selected { background: rgba(118, 24, 57, 0.08); }
+:root[data-theme="light"] .quick-palette-item-icon { background: rgba(118, 24, 57, 0.08); color: #7a2744; }
+:root[data-theme="light"] .quick-palette-item-enter { color: #c3b8bd; }
+:root[data-theme="light"] .quick-palette-empty { color: #9c9295; }
+:root[data-theme="light"] .quick-palette-foot { border-top-color: rgba(118, 24, 57, 0.1); color: #a89ca2; }
+@media (prefers-reduced-motion: reduce) { .quick-palette { animation: none; } }
+
+/* ===== Account/Settings menu in sidebar ===== */
+.account-menu-wrap { position: relative; }
+.account-menu-trigger { width: 100% !important; }
+.account-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 240px;
+  padding: 6px;
+  border-radius: 12px;
+  background: rgba(34, 26, 31, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.7);
+}
+.account-menu[hidden] { display: none; }
+.account-menu-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.account-menu-copy { min-width: 0; flex: 1; }
+.account-menu-copy strong { color: #fff; }
+.account-menu-copy small { color: rgba(255, 255, 255, 0.55); }
+.account-menu-signout {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font: 500 12px/1 "Poppins", sans-serif;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
+}
+.account-menu-signout:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+:root[data-theme="light"] .account-menu {
+  background: rgba(252, 223, 237, 0.82);
+  border-color: rgba(118, 24, 57, 0.16);
+  box-shadow: 0 24px 60px -20px rgba(90, 20, 55, 0.42);
+}
+:root[data-theme="light"] .account-menu-user { border-bottom-color: rgba(118, 24, 57, 0.1); }
+:root[data-theme="light"] .account-menu-copy strong { color: #3b1828; }
+:root[data-theme="light"] .account-menu-copy small { color: #8a7a82; }
+:root[data-theme="light"] .account-menu-signout { color: #4a3b42; }
+:root[data-theme="light"] .account-menu-signout:hover { background: rgba(118, 24, 57, 0.08); color: #3b1828; }
+
+/* ===== Collapsed sidebar polish ===== */
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .portal-shell {
+  grid-template-columns: 78px minmax(0, 1fr) !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar {
+  padding: 8px 7px 6px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar-brand-row {
+  flex-direction: column !important;
+  align-items: center !important;
+  gap: 3px !important;
+  padding: 0 0 4px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .brand,
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar-collapse-toggle {
+  width: 30px !important;
+  height: 30px !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .side-nav {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  align-content: start !important;
+  gap: 8px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  padding: 4px 0 4px !important;
+}
+/* Collapsed rail fits the screen � disable any scrollbar/scrolling. */
+:root[data-sidebar-collapsed="true"] body.macos-portal .sidebar,
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar {
+  overflow: hidden !important;
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+  scrollbar-width: none !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .sidebar::-webkit-scrollbar,
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar::-webkit-scrollbar,
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .side-nav::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .side-nav {
+  scrollbar-width: none !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .nav-group {
+  justify-items: center;
+  gap: 7px !important;
+  margin-bottom: 0 !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .side-link {
+  width: 30px !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  min-height: 30px !important;
+  flex: 0 0 30px !important;
+  margin: 0 auto !important;
+  border-radius: 8px !important;
+  gap: 0 !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .side-link .nav-icon {
+  font-size: 16px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .nav-group + .nav-group {
+  position: relative;
+  margin-top: 8px !important;
+  padding-top: 8px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .nav-group + .nav-group::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 22px;
+  height: 1px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.14);
+}
+:root[data-theme="light"][data-sidebar-collapsed="true"] body.macos-portal .macos-window .nav-group + .nav-group::before {
+  background: rgba(118, 24, 57, 0.18);
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar-bottom {
+  gap: 4px !important;
+  padding: 4px 0 0 !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .sidebar-utility-links {
+  gap: 9px !important;
+  padding-bottom: 10px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .user-mini {
+  justify-content: center !important;
+  padding: 4px 0 0 !important;
+  border-top: 1px solid rgba(255,255,255,.08) !important;
+  margin-top: 2px !important;
+}
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .account-menu-wrap { width: 100%; }
+:root[data-sidebar-collapsed="true"] body.macos-portal .macos-window .account-menu-trigger { width: 30px !important; min-width: 30px !important; height: 30px !important; min-height: 30px !important; flex: 0 0 30px !important; margin: 0 auto !important; padding: 0 !important; }
+/* Native CSS tooltip is clipped by the sidebar; a floating body-level tooltip is used instead. */
+:root[data-sidebar-collapsed="true"] body.macos-portal .side-link::before { display: none !important; }
+
+.sidebar-tooltip {
+  position: fixed;
+  z-index: 10001;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: rgba(34, 26, 31, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font: 500 11px/1.3 "Poppins", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+  /* Override the older opacity-based tooltip rule in portal-theme.css */
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+}
+.sidebar-tooltip[hidden] { display: none; }
+:root[data-theme="light"] .sidebar-tooltip {
+  background: rgba(255, 236, 246, 0.96);
+  border-color: rgba(118, 24, 57, 0.16);
+  color: #3b1828;
+  box-shadow: 0 10px 30px -10px rgba(90, 20, 55, 0.4);
+}
+
+
+
+/* ============================================================
+   GENUINE LIGHT THEME for the macOS portal
+   portal-theme.css hardcodes white text for the portal in light
+   mode (it assumed dark surfaces). Here we restore a real light
+   theme: light glass surfaces + dark text across the whole portal.
+   Loaded last via dashboard-tailwind.input.css so it wins.
+   ============================================================ */
+
+/* 1) Glass surfaces — NEUTRAL frosted glass (no pink/wine/orange) */
+:root[data-theme="light"] body.macos-portal {
+  --mac-text: #2f3038;
+  --mac-text-strong: #1d1e24;
+  --mac-text-muted: #6b6d78;
+  --mac-surface: rgba(255, 255, 255, .6);
+  --mac-surface-2: rgba(255, 255, 255, .74);
+  --mac-surface-3: rgba(255, 255, 255, .9);
+  --mac-control: rgba(255, 255, 255, .66);
+  --mac-control-hover: rgba(255, 255, 255, .86);
+}
+/* Cool slate ambience behind the glass — deep enough to read through the frosted panels */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(52% 44% at 6% 0%, rgba(108, 128, 172, .7) 0%, rgba(108, 128, 172, 0) 62%),
+    radial-gradient(48% 44% at 96% 100%, rgba(92, 112, 158, .66) 0%, rgba(92, 112, 158, 0) 60%),
+    radial-gradient(36% 32% at 64% 8%, rgba(150, 135, 186, .5) 0%, rgba(150, 135, 186, 0) 64%),
+    linear-gradient(150deg, #9fb0d0 0%, #8496bd 52%, #a9a0c8 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(120,140,185,.55) 0%, rgba(120,140,185,0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(105,120,168,.5) 0%, rgba(105,120,168,0) 70%) !important;
+}
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(255,255,255,.48) 0%, rgba(240,244,252,.38) 100%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(1.4) !important;
+  backdrop-filter: blur(32px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.8) !important;
+  box-shadow: 0 44px 100px -32px rgba(30,42,66,.45), 0 0 0 1px rgba(255,255,255,.55), inset 0 1px 0 rgba(255,255,255,.9) !important;
+}
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(255,255,255,.4) 0%, rgba(240,244,252,.3) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.35) !important;
+  backdrop-filter: blur(24px) saturate(1.35) !important;
+  border-color: rgba(60,70,90,.12) !important;
+}
+
+/* 2) Cards / panels — neutral frosted glass with a soft white hairline */
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal .cleaning-overview-card,
+:root[data-theme="light"] body.macos-portal .cleaning-empty-state,
+:root[data-theme="light"] body.macos-portal .tenant-module-state,
+:root[data-theme="light"] body.macos-portal .help-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse {
+  background: rgba(255, 255, 255, .55) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.35) !important;
+  backdrop-filter: blur(24px) saturate(1.35) !important;
+  border: 1px solid rgba(255,255,255,.9) !important;
+  box-shadow: 0 16px 36px -18px rgba(20,30,55,.24), inset 0 1px 0 rgba(255,255,255,.95) !important;
+}
+
+/* 3) Text — override the portal-wide white text with dark ink.
+      Use a broad selector inside #page-content so nothing is missed,
+      then re-whitelist intentional white-on-colored controls below. */
+:root[data-theme="light"] body.macos-portal .page-content,
+:root[data-theme="light"] body.macos-portal .page-content *:not(svg):not(path):not(line):not(circle):not(stop):not(g):not(defs):not(lineargradient):not(title) {
+  color: var(--mac-text) !important;
+}
+:root[data-theme="light"] body.macos-portal .page-content h1,
+:root[data-theme="light"] body.macos-portal .page-content h2,
+:root[data-theme="light"] body.macos-portal .page-content h3,
+:root[data-theme="light"] body.macos-portal .page-content h4,
+:root[data-theme="light"] body.macos-portal .page-content strong,
+:root[data-theme="light"] body.macos-portal .page-content .stat-value,
+:root[data-theme="light"] body.macos-portal .page-content .mac-stat-value,
+:root[data-theme="light"] body.macos-portal .page-content .report-kpi strong,
+:root[data-theme="light"] body.macos-portal .page-content .page-heading h1 {
+  color: var(--mac-text-strong) !important;
+}
+:root[data-theme="light"] body.macos-portal .page-content small,
+:root[data-theme="light"] body.macos-portal .page-content .eyebrow,
+:root[data-theme="light"] body.macos-portal .page-content .page-subtitle,
+:root[data-theme="light"] body.macos-portal .page-content .stat-note,
+:root[data-theme="light"] body.macos-portal .page-content .card-meta,
+:root[data-theme="light"] body.macos-portal .page-content .empty-state,
+:root[data-theme="light"] body.macos-portal .page-content .form-field {
+  color: var(--mac-text-muted) !important;
+}
+
+/* 4) Tables — readable dark text on light rows */
+:root[data-theme="light"] body.macos-portal table th,
+:root[data-theme="light"] body.macos-portal table td,
+:root[data-theme="light"] body.macos-portal .report-table th,
+:root[data-theme="light"] body.macos-portal .report-table td,
+:root[data-theme="light"] body.macos-portal .cleaning-table th,
+:root[data-theme="light"] body.macos-portal .cleaning-table td {
+  color: var(--mac-text) !important;
+  border-bottom-color: rgba(60,70,90,.1) !important;
+}
+:root[data-theme="light"] body.macos-portal table th,
+:root[data-theme="light"] body.macos-portal .report-table th,
+:root[data-theme="light"] body.macos-portal .cleaning-table th {
+  background: rgba(60,70,90,.045) !important;
+  color: var(--mac-text-muted) !important;
+}
+:root[data-theme="light"] body.macos-portal table tbody tr:hover td { background: rgba(60,70,90,.035) !important; }
+
+/* 5) Chart + donut — dark ink on neutral glass */
+:root[data-theme="light"] body.macos-portal .donut-track { stroke: rgba(60,70,90,.12) !important; }
+:root[data-theme="light"] body.macos-portal .donut-center { fill: rgba(255,255,255,.6) !important; }
+:root[data-theme="light"] body.macos-portal .donut-value { fill: #2f3038 !important; }
+:root[data-theme="light"] body.macos-portal .donut-caption { fill: #6b6d78 !important; }
+:root[data-theme="light"] body.macos-portal .chart-gridline { stroke: rgba(60,70,90,.1) !important; }
+:root[data-theme="light"] body.macos-portal .chart-axis-label,
+:root[data-theme="light"] body.macos-portal .chart-axis-title,
+:root[data-theme="light"] body.macos-portal .chart-month-label { fill: #6b6d78 !important; }
+:root[data-theme="light"] body.macos-portal .chart-legend-item,
+:root[data-theme="light"] body.macos-portal .payment-legend-heading,
+:root[data-theme="light"] body.macos-portal .payment-legend-row,
+:root[data-theme="light"] body.macos-portal .payment-period-total { color: #5c5e69 !important; }
+:root[data-theme="light"] body.macos-portal .chart-legend-item strong,
+:root[data-theme="light"] body.macos-portal .payment-legend-row strong,
+:root[data-theme="light"] body.macos-portal .payment-period-total strong { color: #1d1e24 !important; }
+:root[data-theme="light"] body.macos-portal .legend-swatch,
+:root[data-theme="light"] body.macos-portal .legend-dot { opacity: .9; }
+
+/* 6) Keep intentional white-on-colored controls readable */
+:root[data-theme="light"] body.macos-portal .btn-danger,
+:root[data-theme="light"] body.macos-portal .status,
+:root[data-theme="light"] body.macos-portal .nav-badge,
+:root[data-theme="light"] body.macos-portal .count-badge,
+:root[data-theme="light"] body.macos-portal .nav-count { color: #fff !important; }
+
+/* 7) Sidebar + topbar text */
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  color: var(--mac-text) !important;
+}
+:root[data-theme="light"] body.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal .nav-group-label,
+:root[data-theme="light"] body.macos-portal .breadcrumbs,
+:root[data-theme="light"] body.macos-portal .user-mini-copy strong,
+:root[data-theme="light"] body.macos-portal .brand-copy strong { color: var(--mac-text) !important; }
+:root[data-theme="light"] body.macos-portal .side-link.active { color: var(--wine, #761839) !important; }
+:root[data-theme="light"] body.macos-portal .window-title,
+:root[data-theme="light"] body.macos-portal .macos-window-title { color: var(--mac-text-strong) !important; }
+
+/* ===== FINAL READABILITY OVERRIDE — neutral dark ink on sidebar/topbar.
+   Doubled .macos-portal outranks the stacked white !important rules. ===== */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link .nav-icon,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .nav-group-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .user-mini-copy strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .user-mini-copy small,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .breadcrumbs,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .brand-copy strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .btn-ghost,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .quick-search-trigger,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .quick-search-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .quick-search-kbd,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .sidebar-collapse-toggle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .theme-toggle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .theme-toggle-track,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .icon-button,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .notification-button,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .notification-button i,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .macos-window-title {
+  color: #2f3038 !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link.active .nav-icon {
+  color: #761839 !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link svg,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .side-link svg path,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .topbar svg,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal .topbar svg path {
+  stroke: #2f3038 !important;
+  color: #2f3038 !important;
+}
+
+/* KPI icon glyphs sit on a solid wine circle — keep them white, not dark ink */
+:root[data-theme="light"] body.macos-portal .report-kpi-icon,
+:root[data-theme="light"] body.macos-portal .report-kpi-icon.wine,
+:root[data-theme="light"] body.macos-portal .report-kpi-icon.green,
+:root[data-theme="light"] body.macos-portal .report-kpi-icon.coral,
+:root[data-theme="light"] body.macos-portal .report-kpi-icon.mauve {
+  background: var(--wine, #762a42) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+
+/* ============================================================
+   LIGHT MODE = DARK MODE DESIGN (mirror the dark theme exactly).
+   Portals render the dark palette for both theme values so the
+   design is identical; the theme toggle still works functionally.
+   Appended last so these win over every earlier override.
+   ============================================================ */
+
+/* Ambient scene — identical to dark mode */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(46% 40% at 8% 0%, rgba(168, 52, 98, .48) 0%, rgba(168, 52, 98, 0) 64%),
+    radial-gradient(42% 38% at 96% 100%, rgba(120, 52, 74, .44) 0%, rgba(120, 52, 74, 0) 62%),
+    radial-gradient(30% 28% at 64% 10%, rgba(226, 138, 167, .17) 0%, rgba(226, 138, 167, 0) 66%),
+    linear-gradient(150deg, #1a1115 0%, #130f12 52%, #100c0f 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(168,52,98,.5) 0%, rgba(168,52,98,0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(120,52,74,.46) 0%, rgba(120,52,74,0) 70%) !important;
+  --mac-text: rgba(255,255,255,.88) !important;
+  --mac-text-strong: #fff !important;
+  --mac-text-muted: rgba(255,255,255,.62) !important;
+  --mac-surface: rgba(255,255,255,.05) !important;
+  --mac-surface-2: rgba(255,255,255,.07) !important;
+  --mac-surface-3: rgba(255,255,255,.1) !important;
+  --mac-control: rgba(255,255,255,.06) !important;
+  --mac-control-hover: rgba(255,255,255,.1) !important;
+}
+:root[data-theme="light"] body { background: #120e11 !important; }
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+
+/* Window — identical to dark wine glass */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.043) 0%, rgba(255,255,255,.008) 32%, rgba(122,39,68,.03) 100%),
+    rgba(18,14,16,.08) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(1.45) !important;
+  backdrop-filter: blur(44px) saturate(1.45) !important;
+  border: 1px solid rgba(255,255,255,.045) !important;
+  box-shadow: 0 52px 120px -42px rgba(0,0,0,.52), 0 22px 48px -28px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.12), inset 0 0 0 1px rgba(255,255,255,.045) !important;
+}
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(255,255,255,.027) 0%, rgba(255,255,255,.004) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.35) !important;
+  backdrop-filter: blur(20px) saturate(1.35) !important;
+  border-color: rgba(255,255,255,.06) !important;
+}
+
+/* Cards / panels — dark frosted glass */
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal .cleaning-overview-card,
+:root[data-theme="light"] body.macos-portal .cleaning-empty-state,
+:root[data-theme="light"] body.macos-portal .tenant-module-state,
+:root[data-theme="light"] body.macos-portal .help-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse {
+  background: linear-gradient(180deg, rgba(255,255,255,.055) 0%, rgba(255,255,255,.012) 100%), rgba(255,255,255,.018) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3) !important;
+  backdrop-filter: blur(16px) saturate(1.3) !important;
+  border: 1px solid rgba(255,255,255,.07) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 10px 24px -18px rgba(0,0,0,.5) !important;
+}
+
+/* Text — white/near-white like dark mode */
+:root[data-theme="light"] body.macos-portal .page-content,
+:root[data-theme="light"] body.macos-portal .workspace,
+:root[data-theme="light"] body.macos-portal .page-content * {
+  color: rgba(255,255,255,.88) !important;
+}
+:root[data-theme="light"] body.macos-portal h1,
+:root[data-theme="light"] body.macos-portal h2,
+:root[data-theme="light"] body.macos-portal h3,
+:root[data-theme="light"] body.macos-portal h4,
+:root[data-theme="light"] body.macos-portal strong,
+:root[data-theme="light"] body.macos-portal .stat-value,
+:root[data-theme="light"] body.macos-portal .mac-stat-value,
+:root[data-theme="light"] body.macos-portal .report-kpi strong,
+:root[data-theme="light"] body.macos-portal .page-heading h1,
+:root[data-theme="light"] body.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal .side-link .nav-icon,
+:root[data-theme="light"] body.macos-portal .side-link-label,
+:root[data-theme="light"] body.macos-portal .brand-copy strong,
+:root[data-theme="light"] body.macos-portal .nav-group-label,
+:root[data-theme="light"] body.macos-portal .breadcrumbs,
+:root[data-theme="light"] body.macos-portal .user-mini-copy strong,
+:root[data-theme="light"] body.macos-portal .quick-search-trigger,
+:root[data-theme="light"] body.macos-portal .quick-search-label,
+:root[data-theme="light"] body.macos-portal .btn-ghost,
+:root[data-theme="light"] body.macos-portal .theme-toggle,
+:root[data-theme="light"] body.macos-portal .theme-toggle-track,
+:root[data-theme="light"] body.macos-portal .icon-button,
+:root[data-theme="light"] body.macos-portal .notification-button,
+:root[data-theme="light"] body.macos-portal .macos-window-title,
+:root[data-theme="light"] body.macos-portal table th,
+:root[data-theme="light"] body.macos-portal table td,
+:root[data-theme="light"] body.macos-portal .report-table th,
+:root[data-theme="light"] body.macos-portal .report-table td {
+  color: #fff !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal .side-link.active .nav-icon { color: #e2a6bd !important; -webkit-text-fill-color: #e2a6bd !important; }
+:root[data-theme="light"] body.macos-portal small,
+:root[data-theme="light"] body.macos-portal .eyebrow,
+:root[data-theme="light"] body.macos-portal .page-subtitle,
+:root[data-theme="light"] body.macos-portal .stat-note,
+:root[data-theme="light"] body.macos-portal .card-meta,
+:root[data-theme="light"] body.macos-portal .empty-state,
+:root[data-theme="light"] body.macos-portal .payment-legend-heading,
+:root[data-theme="light"] body.macos-portal .payment-legend-row,
+:root[data-theme="light"] body.macos-portal .payment-period-total,
+:root[data-theme="light"] body.macos-portal .chart-legend-item,
+:root[data-theme="light"] body.macos-portal .chart-axis-label,
+:root[data-theme="light"] body.macos-portal .chart-axis-title,
+:root[data-theme="light"] body.macos-portal .chart-month-label {
+  color: rgba(255,255,255,.62) !important;
+}
+/* SVG icons follow light strokes like dark mode */
+:root[data-theme="light"] body.macos-portal .page-content svg,
+:root[data-theme="light"] body.macos-portal .topbar svg,
+:root[data-theme="light"] body.macos-portal .quick-search-trigger svg,
+:root[data-theme="light"] body.macos-portal svg path {
+  stroke: currentColor !important;
+  color: rgba(255,255,255,.78) !important;
+}
+
+/* Chart + donut — dark-mode look */
+:root[data-theme="light"] body.macos-portal .donut-track { stroke: rgba(255,255,255,.12) !important; }
+:root[data-theme="light"] body.macos-portal .donut-center { fill: rgba(28,24,27,.92) !important; }
+:root[data-theme="light"] body.macos-portal .donut-value { fill: #fff !important; }
+:root[data-theme="light"] body.macos-portal .donut-caption { fill: rgba(255,255,255,.62) !important; }
+:root[data-theme="light"] body.macos-portal .chart-gridline { stroke: rgba(255,255,255,.07) !important; }
+:root[data-theme="light"] body.macos-portal .chart-axis-label,
+:root[data-theme="light"] body.macos-portal .chart-axis-title,
+:root[data-theme="light"] body.macos-portal .chart-month-label { fill: rgba(255,255,255,.6) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .side-link .nav-icon,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .side-link-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .nav-group-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .brand-copy strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .breadcrumbs,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .user-mini-copy strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-label {
+  color: rgba(255,255,255,.88) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.88) !important;
+}
+/* ============================================================
+   ORANGE DESIGN — light mode only. Same dark frosted-glass
+   structure as dark mode, but recolored warm orange. Dark mode
+   keeps its original wine palette.
+   ============================================================ */
+
+/* Ambient scene — warm orange over a dark base */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(46% 40% at 8% 0%, rgba(255, 138, 60, .42) 0%, rgba(255, 138, 60, 0) 64%),
+    radial-gradient(42% 38% at 96% 100%, rgba(214, 88, 42, .4) 0%, rgba(214, 88, 42, 0) 62%),
+    radial-gradient(30% 28% at 64% 10%, rgba(255, 176, 92, .2) 0%, rgba(255, 176, 92, 0) 66%),
+    linear-gradient(150deg, #1f1410 0%, #17100c 52%, #120c09 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(255,138,60,.45) 0%, rgba(255,138,60,0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(214,88,42,.4) 0%, rgba(214,88,42,0) 70%) !important;
+}
+:root[data-theme="light"] body { background: #17100c !important; }
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+
+/* Window — warm glass */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.01) 32%, rgba(255,138,60,.03) 100%),
+    rgba(28,16,10,.1) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(1.45) !important;
+  backdrop-filter: blur(44px) saturate(1.45) !important;
+  border: 1px solid rgba(255,160,90,.1) !important;
+  box-shadow: 0 52px 120px -42px rgba(0,0,0,.55), 0 22px 48px -28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,180,110,.14), inset 0 0 0 1px rgba(255,150,80,.05) !important;
+}
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(255,160,90,.04) 0%, rgba(255,255,255,.006) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.35) !important;
+  backdrop-filter: blur(20px) saturate(1.35) !important;
+  border-color: rgba(255,160,90,.1) !important;
+}
+
+/* Cards / panels — warm frosted glass */
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal .cleaning-overview-card,
+:root[data-theme="light"] body.macos-portal .cleaning-empty-state,
+:root[data-theme="light"] body.macos-portal .tenant-module-state,
+:root[data-theme="light"] body.macos-portal .help-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse {
+  background: linear-gradient(180deg, rgba(255,170,100,.06) 0%, rgba(255,255,255,.012) 100%), rgba(255,255,255,.018) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.3) !important;
+  backdrop-filter: blur(16px) saturate(1.3) !important;
+  border: 1px solid rgba(255,170,100,.1) !important;
+  box-shadow: inset 0 1px 0 rgba(255,190,120,.08), 0 10px 24px -18px rgba(0,0,0,.5) !important;
+}
+
+/* Text stays light; accents become orange */
+:root[data-theme="light"] body.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal .side-link.active .nav-icon,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active .nav-icon {
+  color: #ffb27a !important;
+  -webkit-text-fill-color: #ffb27a !important;
+}
+:root[data-theme="light"] body.macos-portal .report-kpi strong,
+:root[data-theme="light"] body.macos-portal .mac-stat-value,
+:root[data-theme="light"] body.macos-portal .stat-value { color: #ffcaa3 !important; }
+
+/* Chart + donut — warm accents */
+:root[data-theme="light"] body.macos-portal .donut-track { stroke: rgba(255,170,100,.14) !important; }
+:root[data-theme="light"] body.macos-portal .donut-value { fill: #ffb27a !important; }
+:root[data-theme="light"] body.macos-portal .chart-gridline { stroke: rgba(255,170,100,.1) !important; }
+:root[data-theme="light"] body.macos-portal .chart-collected-line { stroke: #ff8a3c !important; }
+:root[data-theme="light"] body.macos-portal .progress-fill { background: linear-gradient(90deg, #ff7a3c, #ffb27a) !important; }
+:root[data-theme="light"] body.macos-portal .chart-data-point { stroke: #ff8a3c !important; }
+
+/* ===== Remove visible white border/sheen lines — keep only depth shadows ===== */
+:root[data-theme="light"] body.macos-portal .macos-window,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar,
+:root[data-theme="dark"] body.macos-portal .macos-window,
+:root[data-theme="dark"] body.macos-portal .panel,
+:root[data-theme="dark"] body.macos-portal .stat-card,
+:root[data-theme="dark"] body.macos-portal .report-kpi,
+:root[data-theme="dark"] body.macos-portal .table-wrap,
+:root[data-theme="dark"] body.macos-portal .sidebar,
+:root[data-theme="dark"] body.macos-portal .topbar,
+:root[data-theme="dark"] body.macos-portal .macos-titlebar {
+  border: 0 !important;
+  border-color: transparent !important;
+}
+/* Reapply only the outer depth shadow (no inset hairline) */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  box-shadow: 0 52px 120px -42px rgba(0,0,0,.55), 0 22px 48px -28px rgba(0,0,0,.4) !important;
+}
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel {
+  box-shadow: 0 10px 24px -18px rgba(0,0,0,.5) !important;
+}
+:root[data-theme="dark"] body.macos-portal .macos-window {
+  box-shadow: 0 52px 120px -42px rgba(0,0,0,.52), 0 22px 48px -28px rgba(0,0,0,.38) !important;
+}
+:root[data-theme="dark"] body.macos-portal .panel,
+:root[data-theme="dark"] body.macos-portal .stat-card,
+:root[data-theme="dark"] body.macos-portal .report-kpi,
+:root[data-theme="dark"] body.macos-portal .table-wrap {
+  box-shadow: 0 10px 24px -18px rgba(0,0,0,.5) !important;
+}
+/* Sidebar / topbar / titlebar: remove inset sheen lines */
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar,
+:root[data-theme="dark"] body.macos-portal .sidebar,
+:root[data-theme="dark"] body.macos-portal .topbar,
+:root[data-theme="dark"] body.macos-portal .macos-titlebar {
+  box-shadow: none !important;
+}
+
+/* ===== Visibility fix: elements with white bg must have dark text ===== */
+:root[data-theme="light"] body.macos-portal .mac-pill-btn,
+:root[data-theme="light"] body.macos-portal .mac-action-item,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .form-error {
+  color: #2a1a10 !important;
+  -webkit-text-fill-color: #2a1a10 !important;
+}
+:root[data-theme="light"] body.macos-portal .form-error {
+  background: rgba(40,20,10,.6) !important;
+  color: #ffd9c0 !important;
+  -webkit-text-fill-color: #ffd9c0 !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-pill-btn {
+  background: rgba(255,140,60,.14) !important;
+  border: 1px solid rgba(255,170,100,.22) !important;
+  color: #ffd0ab !important;
+  -webkit-text-fill-color: #ffd0ab !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-pill-btn svg,
+:root[data-theme="light"] body.macos-portal .mac-pill-icon { color: #ffb27a !important; }
+:root[data-theme="light"] body.macos-portal .mac-action-item { color: rgba(255,255,255,.9) !important; -webkit-text-fill-color: rgba(255,255,255,.9) !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-value { color: #ffcaa3 !important; -webkit-text-fill-color: #ffcaa3 !important; }
+:root[data-theme="light"] body.macos-portal .mac-stat-value.is-loading { color: transparent !important; }
+/* Final text color corrections (override any stacked white color) */
+:root[data-theme="light"] body.macos-portal .mac-stat-value { color: #ffcaa3 !important; }
+:root[data-theme="light"] body.macos-portal .mac-pill-btn { color: #ffd0ab !important; }
+:root[data-theme="light"] body.macos-portal .form-error { color: #ffd9c0 !important; background: rgba(40,20,10,.6) !important; }
+:root[data-theme="light"] body.macos-portal .side-link { color: rgba(255,255,255,.9) !important; }/* Highest-specificity text corrections (beat the :not() wildcard chain) */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .page-content .mac-stat-value,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .page-content .mac-pill-btn,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .page-content .form-error {
+  color: #ffcaa3 !important;
+  -webkit-text-fill-color: #ffcaa3 !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .page-content .mac-stat-value { color: #ffcaa3 !important; -webkit-text-fill-color: #ffcaa3 !important; }/* Fix hidden collapse text: text-fill-color was dark on dark glass */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-head,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-title,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-meta,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-chev,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-body {
+  -webkit-text-fill-color: rgba(255,255,255,.9) !important;
+  color: rgba(255,255,255,.9) !important;
+}/* Polish: window title + status badges must be light on the dark/orange glass */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .macos-window-title {
+  color: rgba(255,255,255,.92) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.92) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal td .status,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.paid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.fully-paid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.verified,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.resolved,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.responded,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.passed,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.confirmed,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.completed,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.success {
+  color: #8ce8c0 !important;
+  -webkit-text-fill-color: #8ce8c0 !important;
+}
+/* Warm-gold queue pills keep their amber ink on the dark glass */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.pending,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal td .status.pending,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.partially-paid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.submitted,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.warning,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.in-progress,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.maintenance {
+  color: #f6d99a !important;
+  -webkit-text-fill-color: #f6d99a !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.declined,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal td .status.declined,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.overdue,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.unpaid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.failed,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .status.rejected {
+  color: #f4bd8b !important;
+  -webkit-text-fill-color: #f4bd8b !important;
+}
+/* ============================================================
+   POPUP VISIBILITY — coherent dark frosted glass with light text.
+   Replaces the mixed gray-on-pink inherited colors so every part
+   of the command palette reads clearly in both themes.
+   ============================================================ */
+.quick-palette {
+  background: rgba(28, 20, 16, .82) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.4) !important;
+  backdrop-filter: blur(28px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.12) !important;
+  color: rgba(255,255,255,.9) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.9) !important;
+  box-shadow: 0 40px 90px -30px rgba(0,0,0,.8) !important;
+}
+.quick-palette-input-row { border-bottom-color: rgba(255,255,255,.1) !important; color: rgba(255,255,255,.6) !important; }
+.quick-palette-input-row input,
+.quick-palette-input-row input::placeholder {
+  color: rgba(255,255,255,.95) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.95) !important;
+}
+.quick-palette-input-row input::placeholder { color: rgba(255,255,255,.5) !important; -webkit-text-fill-color: rgba(255,255,255,.5) !important; }
+.quick-palette-esc {
+  background: rgba(255,255,255,.1) !important;
+  color: rgba(255,255,255,.85) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.85) !important;
+}
+.quick-palette-group {
+  color: rgba(255,255,255,.55) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.55) !important;
+}
+.quick-palette-item {
+  color: rgba(255,255,255,.9) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.9) !important;
+}
+.quick-palette-item:hover,
+.quick-palette-item.selected {
+  background: rgba(255,160,90,.18) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+.quick-palette-item-icon {
+  background: rgba(255,160,90,.14) !important;
+  color: #ffb27a !important;
+  -webkit-text-fill-color: #ffb27a !important;
+}
+.quick-palette-item-enter { color: rgba(255,255,255,.45) !important; -webkit-text-fill-color: rgba(255,255,255,.45) !important; }
+.quick-palette-foot {
+  border-top-color: rgba(255,255,255,.1) !important;
+  color: rgba(255,255,255,.6) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.6) !important;
+}
+.quick-palette-empty { color: rgba(255,255,255,.6) !important; -webkit-text-fill-color: rgba(255,255,255,.6) !important; }
+
+/* Modal close button — light glyph so it reads on the dark glass modal */
+:root[data-theme="light"] body.macos-portal .modal-close {
+  color: rgba(255,255,255,.9) !important;
+  -webkit-text-fill-color: rgba(255,255,255,.9) !important;
+  background: rgba(255,255,255,.1) !important;
+}
+
+/* ============================================================
+   NO GLOW — neutralize hover/focus glow. Keep plain depth shadows
+   only; remove inset sheen lines and colored focus halos.
+   ============================================================ */
+:root {
+  --btn-glass-shadow: 0 4px 10px -4px rgba(0,0,0,.35) !important;
+  --btn-glass-shadow-hover: 0 6px 14px -6px rgba(0,0,0,.4) !important;
+  --glass-ring: transparent !important;
+}
+/* Hover/focus on controls: no glow, no inset sheen, no translate */
+:root[data-theme="light"] body.macos-portal .btn:hover,
+:root[data-theme="light"] body.macos-portal .btn:focus,
+:root[data-theme="light"] body.macos-portal .btn:active,
+:root[data-theme="light"] body.macos-portal .icon-button:hover,
+:root[data-theme="light"] body.macos-portal .theme-toggle:hover,
+:root[data-theme="light"] body.macos-portal .filter-button:hover,
+:root[data-theme="light"] body.macos-portal .icon-action:hover,
+:root[data-theme="light"] body.macos-portal .btn-light:hover,
+:root[data-theme="light"] body.macos-portal .btn-soft:hover,
+:root[data-theme="light"] body.macos-portal .btn-danger:hover,
+:root[data-theme="light"] body.macos-portal .btn-primary:hover,
+:root[data-theme="light"] body.macos-portal .search-box:hover,
+:root[data-theme="light"] body.macos-portal .search-box:focus-within,
+:root[data-theme="light"] body.macos-portal .stat-card:hover,
+:root[data-theme="light"] body.macos-portal .announcement-card:hover,
+:root[data-theme="light"] body.macos-portal .action-card:hover {
+  box-shadow: 0 4px 12px -4px rgba(0,0,0,.35) !important;
+  transform: none !important;
+}
+/* Form focus: no colored halo */
+:root[data-theme="light"] body.macos-portal .form-field input:focus,
+:root[data-theme="light"] body.macos-portal .form-field select:focus,
+:root[data-theme="light"] body.macos-portal .form-field textarea:focus,
+:root[data-theme="light"] body.macos-portal .inline-control:focus,
+:root[data-theme="light"] body.macos-portal .search-box:focus-within {
+  box-shadow: none !important;
+}
+
+/* ===== Chart hover tooltip — clean, no glow ===== */
+.collection-chart-wrap { position: relative; }
+.chart-tooltip {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, calc(-100% - 12px));
+  min-width: 150px;
+  max-width: 220px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  background: rgba(24, 17, 13, .96);
+  border: 1px solid rgba(255, 170, 100, .25);
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .7);
+  color: rgba(255, 255, 255, .9);
+  font: 500 11px/1.45 "Poppins", sans-serif;
+  white-space: normal;
+  pointer-events: none;
+}
+.chart-tooltip.below { transform: translate(-50%, 0); }
+.chart-tooltip[hidden] { display: none; }
+.chart-tooltip strong { display: block; color: #ffb27a; margin-bottom: 3px; font-weight: 600; }
+.chart-tooltip span { display: block; color: rgba(255, 255, 255, .8); }
+.chart-data-point { cursor: pointer; transition: r .14s ease !important; }
+.chart-data-point:hover { r: 6 !important; }
+
+/* ===== Remove white border lines in light mode — final override ===== */
+:root[data-theme="light"] body.macos-portal .macos-window,
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal .cleaning-overview-card,
+:root[data-theme="light"] body.macos-portal .cleaning-empty-state,
+:root[data-theme="light"] body.macos-portal .tenant-module-state,
+:root[data-theme="light"] body.macos-portal .help-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .quick-search-trigger,
+:root[data-theme="light"] body.macos-portal .quick-palette,
+:root[data-theme="light"] body.macos-portal .account-menu,
+:root[data-theme="light"] body.macos-portal .sidebar-tooltip,
+:root[data-theme="light"] body.macos-portal .mac-pill-btn {
+  border: 0 !important;
+  border-color: transparent !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+  border-left: 0 !important;
+  border-right: 0 !important;
+}
+:root[data-theme="light"] body.macos-portal .quick-palette-input-row,
+:root[data-theme="light"] body.macos-portal .quick-palette-foot,
+:root[data-theme="light"] body.macos-portal .account-menu-user,
+:root[data-theme="light"] body.macos-portal .user-mini {
+  border-bottom-color: transparent !important;
+  border-bottom: 0 !important;
+  border-top: 0 !important;
+}
+
+/* ===== Remove inset sheen/glow from every element in light mode ===== */
+:root[data-theme="light"] body.macos-portal *,
+:root[data-theme="light"] body.macos-portal *::before,
+:root[data-theme="light"] body.macos-portal *::after {
+  box-shadow: none !important;
+}
+/* Reapply only clean, soft OUTER depth shadows to elevated surfaces */
+:root[data-theme="light"] body.macos-portal .macos-window { box-shadow: 0 32px 80px -32px rgba(0,0,0,.55) !important; }
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse { box-shadow: 0 8px 20px -12px rgba(0,0,0,.45) !important; }
+:root[data-theme="light"] body.macos-portal .modal-panel { box-shadow: 0 32px 70px -30px rgba(0,0,0,.7) !important; }
+:root[data-theme="light"] body.macos-portal .quick-palette { box-shadow: 0 32px 70px -30px rgba(0,0,0,.8) !important; }
+
+/* ===== Light mode: SOLID (not too transparent) dark-orange glass ===== */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(38,26,20,.96) 0%, rgba(30,20,15,.96) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.4) !important;
+  backdrop-filter: blur(24px) saturate(1.4) !important;
+}
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(44,30,22,.92) 0%, rgba(34,23,17,.92) 100%) !important;
+}
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .table-wrap {
+  background: rgba(52,36,26,.92) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.3) !important;
+  backdrop-filter: blur(14px) saturate(1.3) !important;
+}
+
+/* ===== Remove ALL inset/glow shadows with maximum specificity ===== */
+html[data-theme="light"] body.macos-portal *:not(svg):not(path):not(circle):not(line):not(text):not(g):not(defs):not(stop):not(lineargradient):not(title) {
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.macos-portal .macos-window {
+  box-shadow: 0 28px 70px -32px rgba(0,0,0,.6) !important;
+}
+html[data-theme="light"] body.macos-portal .mac-stat-card,
+html[data-theme="light"] body.macos-portal .mac-panel,
+html[data-theme="light"] body.macos-portal .mac-collapse,
+html[data-theme="light"] body.macos-portal .panel,
+html[data-theme="light"] body.macos-portal .stat-card,
+html[data-theme="light"] body.macos-portal .report-kpi,
+html[data-theme="light"] body.macos-portal .table-wrap {
+  box-shadow: 0 8px 20px -12px rgba(0,0,0,.5) !important;
+}
+
+/* ===== Final: strip inset glow from specific elements (higher specificity) ===== */
+html[data-theme="light"] body.macos-portal.macos-portal .brand-mark,
+html[data-theme="light"] body.macos-portal.macos-portal .brand-mark--k,
+html[data-theme="light"] body.macos-portal.macos-portal .side-link,
+html[data-theme="light"] body.macos-portal.macos-portal .side-link.active,
+html[data-theme="light"] body.macos-portal.macos-portal .avatar,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-pill-btn,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-collapse,
+html[data-theme="light"] body.macos-portal.macos-portal .status,
+html[data-theme="light"] body.macos-portal.macos-portal .status.paid,
+html[data-theme="light"] body.macos-portal.macos-portal .status.fully-paid,
+html[data-theme="light"] body.macos-portal.macos-portal .status.verified,
+html[data-theme="light"] body.macos-portal.macos-portal .status.resolved,
+html[data-theme="light"] body.macos-portal.macos-portal .status.active,
+html[data-theme="light"] body.macos-portal.macos-portal .status.success,
+html[data-theme="light"] body.macos-portal.macos-portal .modal-panel {
+  box-shadow: none !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .macos-window {
+  box-shadow: 0 28px 70px -32px rgba(0,0,0,.6) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .mac-stat-card,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-panel,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-collapse,
+html[data-theme="light"] body.macos-portal.macos-portal .panel,
+html[data-theme="light"] body.macos-portal.macos-portal .stat-card,
+html[data-theme="light"] body.macos-portal.macos-portal .report-kpi,
+html[data-theme="light"] body.macos-portal.macos-portal .table-wrap {
+  box-shadow: 0 8px 20px -12px rgba(0,0,0,.5) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .modal-panel,
+html[data-theme="light"] body.macos-portal.macos-portal .quick-palette {
+  box-shadow: 0 32px 70px -30px rgba(0,0,0,.75) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .side-link,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .avatar,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .top-avatar,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .tiny-avatar {
+  box-shadow: none !important;
+}/* ID-level override to beat #mini-avatar / #top-avatar */
+:root[data-theme="light"] body.macos-portal #mini-avatar,
+:root[data-theme="light"] body.macos-portal #top-avatar {
+  box-shadow: none !important;
+}
+/* ===== Polish: clear type hierarchy — secondary text tinted from the warm hue ===== */
+html[data-theme="light"] body.macos-portal.macos-portal .mac-stat-label,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-stat-note,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-panel-sub,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-action-detail,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-collapse-meta,
+html[data-theme="light"] body.macos-portal.macos-portal .card-meta,
+html[data-theme="light"] body.macos-portal.macos-portal .occupancy-row small {
+  color: rgba(255, 202, 163, .68) !important;
+  -webkit-text-fill-color: rgba(255, 202, 163, .68) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .mac-stat-value,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-panel-title,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-collapse-title,
+html[data-theme="light"] body.macos-portal.macos-portal .mac-action-label {
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+/* Stat label tracking + weight for a crisp small-caps feel */
+html[data-theme="light"] body.macos-portal.macos-portal .mac-stat-label {
+  font-size: 10px !important;
+  letter-spacing: 1.4px !important;
+  font-weight: 700 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-label,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-note,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-panel-sub,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-action-detail,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse-meta,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal .card-meta {
+  color: rgba(255, 202, 163, .7) !important;
+  -webkit-text-fill-color: rgba(255, 202, 163, .7) !important;
+}
+/* ============================================================
+   FROSTED GLASS (iOS-style) — translucent surfaces over a vivid
+   warm scene. The backdrop blur shows the ambient color through
+   each card; text stays light and readable.
+   ============================================================ */
+
+/* Vivid ambient scene so the frost has color to reveal */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(50% 42% at 8% 0%, rgba(255, 138, 60, .55) 0%, rgba(255, 138, 60, 0) 62%),
+    radial-gradient(46% 42% at 96% 100%, rgba(214, 88, 42, .5) 0%, rgba(214, 88, 42, 0) 60%),
+    radial-gradient(38% 34% at 64% 10%, rgba(255, 176, 92, .38) 0%, rgba(255, 176, 92, 0) 66%),
+    linear-gradient(150deg, #3a2116 0%, #2a1710 52%, #1d110b 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(255,138,60,.5) 0%, rgba(255,138,60,0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(214,88,42,.46) 0%, rgba(214,88,42,0) 70%) !important;
+}
+:root[data-theme="light"] body.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal .portal-scene--macos { background: var(--scene-bg) !important; }
+
+/* Window — frosted glass */
+:root[data-theme="light"] body.macos-portal .macos-window {
+  background: linear-gradient(180deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 100%) !important;
+  -webkit-backdrop-filter: blur(40px) saturate(1.7) !important;
+  backdrop-filter: blur(40px) saturate(1.7) !important;
+}
+/* Nav bars — frosted glass */
+:root[data-theme="light"] body.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(255,255,255,.05) 0%, rgba(255,255,255,.015) 100%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(1.5) !important;
+  backdrop-filter: blur(28px) saturate(1.5) !important;
+}
+/* Cards / panels — iOS frosted glass */
+:root[data-theme="light"] body.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal .table-wrap {
+  background: linear-gradient(180deg, rgba(255,255,255,.09) 0%, rgba(255,255,255,.03) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
+  backdrop-filter: blur(24px) saturate(1.6) !important;
+  border-radius: 16px !important;
+}
+/* Pills — frosted */
+:root[data-theme="light"] body.macos-portal .mac-pill-btn {
+  background: rgba(255,255,255,.08) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+}
+
+/* ===== Verification photo gallery in the application review modal ===== */
+.verification-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.verification-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  overflow: hidden;
+  border: 1px solid rgba(255,160,90,.18);
+  border-radius: 12px;
+  background: rgba(255,255,255,.04);
+  padding: 0;
+  cursor: pointer;
+}
+.verification-photo img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  display: block;
+}
+.verification-photo span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 6px 10px;
+  background: linear-gradient(transparent, rgba(0,0,0,.75));
+  color: #fff;
+  font: 600 11px/1.2 "Poppins", sans-serif;
+  text-align: left;
+}
+.verification-photo:hover { border-color: rgba(255,160,90,.4); }
+.verification-photo--empty { cursor: default; color: rgba(255,255,255,.6); gap: 6px; align-content: center; }
+.verification-photo--empty span { position: static; background: none; color: rgba(255,255,255,.8); }
+.verification-photo--empty small { color: rgba(255,255,255,.5); font-size: 10px; }
+.verification-photo-large { display: grid; place-items: center; min-height: 240px; }
+.verification-photo-large img { max-width: 100%; max-height: 60vh; border-radius: 10px; object-fit: contain; }
+
+/* ===== UNIFY ACCENTS — one wine/rose palette across buttons, status, chart, donut ===== */
+:root {
+  --accent: #762a42;
+  --accent-strong: #5c1e33;
+  --accent-soft: #e2a6bd;
+}
+
+/* Primary buttons -> wine, white text */
+html[data-theme="light"] body.macos-portal.macos-portal .btn-primary,
+html[data-theme="light"] body.macos-portal.macos-portal .page-content .btn-primary,
+html[data-theme="light"] body.macos-portal.macos-portal .modal-panel .btn-primary,
+html[data-theme="light"] body.macos-portal.macos-portal .topbar .btn-primary.topbar-primary,
+html[data-theme="dark"] body.macos-portal.macos-portal .btn-primary,
+html[data-theme="dark"] body.macos-portal.macos-portal .page-content .btn-primary,
+html[data-theme="dark"] body.macos-portal.macos-portal .modal-panel .btn-primary,
+html[data-theme="dark"] body.macos-portal.macos-portal .topbar .btn-primary.topbar-primary {
+  background: var(--accent) !important;
+  color: #fff !important;
+  border-color: rgba(255,255,255,.14) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .btn-primary:hover,
+html[data-theme="dark"] body.macos-portal.macos-portal .btn-primary:hover {
+  background: var(--accent-strong) !important;
+  color: #fff !important;
+}
+
+/* Status pills — pending/info wine-tinted, declined wine, success green (semantic) */
+html[data-theme="light"] body.macos-portal.macos-portal .status.pending,
+html[data-theme="light"] body.macos-portal.macos-portal .status.submitted,
+html[data-theme="light"] body.macos-portal.macos-portal .status.created,
+html[data-theme="dark"] body.macos-portal.macos-portal .status.pending,
+html[data-theme="dark"] body.macos-portal.macos-portal .status.submitted {
+  color: #f0c4d1 !important;
+  -webkit-text-fill-color: #f0c4d1 !important;
+  background: linear-gradient(135deg, rgba(118,42,66,.35), rgba(92,30,51,.25)) !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .status.declined,
+html[data-theme="light"] body.macos-portal.macos-portal .status.overdue,
+html[data-theme="light"] body.macos-portal.macos-portal .status.unpaid,
+html[data-theme="dark"] body.macos-portal.macos-portal .status.declined,
+html[data-theme="dark"] body.macos-portal.macos-portal .status.overdue {
+  color: #f4b8c6 !important;
+  -webkit-text-fill-color: #f4b8c6 !important;
+  background: linear-gradient(135deg, rgba(150,45,70,.32), rgba(110,25,50,.22)) !important;
+}
+
+/* KPI icons, chart line, donut, legend — wine/rose */
+html[data-theme="light"] body.macos-portal.macos-portal .report-kpi-icon.wine,
+html[data-theme="light"] body.macos-portal.macos-portal .report-kpi-icon.green,
+html[data-theme="light"] body.macos-portal.macos-portal .report-kpi-icon.coral,
+html[data-theme="light"] body.macos-portal.macos-portal .report-kpi-icon.mauve,
+html[data-theme="dark"] body.macos-portal.macos-portal .report-kpi-icon {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal .chart-collected-line,
+html[data-theme="dark"] body.macos-portal.macos-portal .chart-collected-line { stroke: var(--accent) !important; }
+html[data-theme="light"] body.macos-portal.macos-portal .chart-data-point,
+html[data-theme="dark"] body.macos-portal.macos-portal .chart-data-point { stroke: var(--accent) !important; }
+html[data-theme="light"] body.macos-portal.macos-portal .legend-dot:not(.pale),
+html[data-theme="dark"] body.macos-portal.macos-portal .legend-dot:not(.pale) { background: var(--accent) !important; }
+html[data-theme="light"] body.macos-portal.macos-portal .donut-segment,
+html[data-theme="dark"] body.macos-portal.macos-portal .donut-segment { stroke: var(--accent) !important; }
+
+/* ==========================================================================
+   BAMStay LIGHT THEME — authoritative final layer.
+   The same macOS window, sidebar, glass cards and wine accents as the dark
+   design, rendered in light colors with dark ink. Kept as one block so the
+   old experimental overrides above cannot win the cascade.
+   ========================================================================== */
+:root[data-theme="light"] body.macos-portal {
+  --lt-ink: #2f262c;
+  --lt-ink-strong: #1e171c;
+  --lt-muted: #7b6d75;
+  --lt-wine: #7a2744;
+  --lt-wine-dark: #5c1a33;
+  --lt-wine-tint: rgba(122, 39, 68, .09);
+  --lt-line: rgba(122, 39, 68, .12);
+  --lt-gold: #dfa53d;
+  --scene-bg:
+    radial-gradient(46% 40% at 4% 0%, rgba(150, 68, 104, .20) 0%, rgba(150, 68, 104, 0) 62%),
+    radial-gradient(42% 40% at 97% 100%, rgba(122, 39, 68, .16) 0%, rgba(122, 39, 68, 0) 60%),
+    radial-gradient(34% 30% at 68% 8%, rgba(238, 185, 208, .55) 0%, rgba(238, 185, 208, 0) 66%),
+    linear-gradient(150deg, #f4f1f3 0%, #ece6ea 55%, #e6dee4 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(150, 68, 104, .22) 0%, rgba(150, 68, 104, 0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(122, 39, 68, .18) 0%, rgba(122, 39, 68, 0) 70%) !important;
+}
+:root[data-theme="light"] body { background: #ebe6ea !important; }
+
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .portal-scene--macos {
+  background: var(--scene-bg) !important;
+}
+
+/* Window and chrome: light frosted glass with a warm wine cast */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-window {
+  background: linear-gradient(160deg, rgba(255, 255, 255, .93) 0%, rgba(255, 252, 253, .84) 52%, rgba(248, 238, 243, .88) 100%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(1.35) !important;
+  backdrop-filter: blur(32px) saturate(1.35) !important;
+  border: 1px solid rgba(255, 255, 255, .96) !important;
+  box-shadow: 0 34px 76px -30px rgba(74, 26, 48, .30), 0 12px 30px -18px rgba(74, 26, 48, .16) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-titlebar {
+  background: rgba(255, 255, 255, .66) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+  backdrop-filter: blur(22px) saturate(1.3) !important;
+  border-color: rgba(122, 39, 68, .10) !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar { border-right: 1px solid rgba(122, 39, 68, .10) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-titlebar { border-bottom: 1px solid rgba(122, 39, 68, .10) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-window-title { color: var(--lt-ink-strong) !important; }
+
+/* Cards: white glass, hairline edge, one soft depth shadow */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .info-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .rule-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .announcement-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .inquiry-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .application-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .action-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .cleaning-overview-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .cleaning-empty-state,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .tenant-module-state,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .help-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .table-wrap,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .94) 0%, rgba(255, 251, 253, .84) 100%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(1.25) !important;
+  backdrop-filter: blur(18px) saturate(1.25) !important;
+  border: 1px solid rgba(122, 39, 68, .10) !important;
+  box-shadow: 0 12px 28px -18px rgba(74, 26, 48, .22) !important;
+}
+
+/* One ink color everywhere, then re-assert the intentional white-on-accent controls */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal *:not(svg):not(svg *) {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal h1,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal h2,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal h3,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal h4,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .stat-value,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-value,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-panel-title,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .page-heading h1,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .room-title-row h3,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .user-mini-copy strong {
+  color: var(--lt-ink-strong) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal small,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .eyebrow,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .page-subtitle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .panel-head p,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .stat-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .stat-note,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-note,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-panel-sub,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .card-meta,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .room-subtitle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .nav-group-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal th,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-axis-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-axis-title,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-month-label {
+  color: var(--lt-muted) !important;
+}
+
+/* Sidebar: dark ink labels, wine selected row */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link .side-link-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link .nav-icon,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .brand-copy strong,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .breadcrumbs,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-ghost,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .icon-button,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .notification-button,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .theme-toggle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar-collapse-toggle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger {
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active .side-link-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active .nav-icon {
+  color: var(--lt-wine) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link:hover { background: var(--lt-wine-tint) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link.active { background: rgba(122, 39, 68, .13) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link svg,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar svg,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar svg path,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar svg circle,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .side-link svg path {
+  stroke: currentColor !important;
+  color: inherit !important;
+  filter: none !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .brand-mark--k,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .avatar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .nav-count {
+  background: var(--lt-wine) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Controls: wine secondary / gold primary / white glass inputs */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-light,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-ghost,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .filter-button,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .icon-action,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .pill-action,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-pill-btn {
+  background: rgba(255, 255, 255, .82) !important;
+  border: 1px solid var(--lt-line) !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: 0 2px 8px -5px rgba(74, 26, 48, .18) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-light:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-ghost:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .filter-button:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .icon-action:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .pill-action:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-pill-btn:hover {
+  background: #fff !important;
+  color: var(--lt-wine) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-soft,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .filter-button.active {
+  background: var(--lt-wine) !important;
+  border-color: var(--lt-wine-dark) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 0 4px 12px -6px rgba(92, 26, 51, .45) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-soft:hover,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .filter-button.active:hover {
+  background: var(--lt-wine-dark) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-primary {
+  background: var(--lt-wine) !important;
+  border-color: var(--lt-wine-dark) !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  box-shadow: 0 4px 12px -6px rgba(92, 26, 51, .45) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar .btn-primary.topbar-primary {
+  background: var(--lt-gold) !important;
+  border-color: rgba(94, 60, 8, .18) !important;
+  color: #2b1b0a !important;
+  -webkit-text-fill-color: #2b1b0a !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn-primary:hover { background: var(--lt-wine-dark) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar .btn-primary.topbar-primary:hover { background: #cf952f !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn:disabled,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .btn[disabled] { opacity: .5; cursor: not-allowed; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal input,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal select,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal textarea,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .search-box,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .inline-control {
+  background: rgba(255, 255, 255, .9) !important;
+  border: 1px solid var(--lt-line) !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: none !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal input::placeholder,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal textarea::placeholder {
+  color: #9d8f97 !important;
+  -webkit-text-fill-color: #9d8f97 !important;
+  opacity: 1;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid rgba(122, 39, 68, .55) !important;
+  outline-offset: 2px !important;
+}
+
+/* Room cards: occupancy, feature chips, semantic status pills */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .progress-track { background: rgba(122, 39, 68, .10) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .progress-fill { background: linear-gradient(90deg, #7a2744, #a8506c) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .feature-tag {
+  background: var(--lt-wine-tint) !important;
+  color: var(--lt-wine) !important;
+  border: 1px solid rgba(122, 39, 68, .12) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status {
+  color: var(--lt-status-ink, #7a6d75) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.paid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.fully-paid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.verified,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.resolved,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.active,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.success {
+  background: #e5f3ec !important; color: #1f7a54 !important; -webkit-text-fill-color: #1f7a54 !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.pending,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.submitted,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.in-progress,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.warning {
+  background: #fbf1da !important; color: #8a5a08 !important; -webkit-text-fill-color: #8a5a08 !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.overdue,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.unpaid,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.declined,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .status.failed {
+  background: #fae7e9 !important; color: #a33a4a !important; -webkit-text-fill-color: #a33a4a !important;
+}
+
+/* Charts and tables */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-gridline { stroke: rgba(122, 39, 68, .10) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-collected-line,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-data-point,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-segment { stroke: var(--lt-wine) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-axis-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-axis-title,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-month-label { fill: var(--lt-muted) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-track { stroke: rgba(122, 39, 68, .12) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-value { fill: var(--lt-ink-strong) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-caption { fill: var(--lt-muted) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal table th { background: rgba(122, 39, 68, .045) !important; color: var(--lt-muted) !important; }
+
+/* Dialogs, command palette and tooltips inherit the same light glass */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .modal-panel,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .account-menu,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar-tooltip,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-tooltip {
+  background: rgba(255, 255, 255, .97) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.3) !important;
+  backdrop-filter: blur(22px) saturate(1.3) !important;
+  border: 1px solid var(--lt-line) !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+  box-shadow: 0 28px 64px -28px rgba(74, 26, 48, .35) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .chart-tooltip strong { color: var(--lt-wine) !important; }
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .modal-close { color: var(--lt-ink) !important; background: var(--lt-wine-tint) !important; }
+
+/* Browser surfaces: selection, caret and scrollbars belong to the design */
+:root[data-theme="light"] ::selection { background: rgba(122, 39, 68, .18); color: #24131c; }
+:root[data-theme="light"] body.macos-portal * { scrollbar-color: rgba(122, 39, 68, .28) transparent; }
+:root[data-theme="light"] body.macos-portal *::-webkit-scrollbar-thumb { background: rgba(122, 39, 68, .26) !important; border-radius: 99px !important; }
+
+/* Command-palette trigger: the glass is light, so the glyph must be ink */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger {
+  background: rgba(255, 255, 255, .78) !important;
+  border: 1px solid rgba(122, 39, 68, .12) !important;
+  color: var(--lt-ink) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger svg,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger svg *,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-label,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-kbd {
+  color: var(--lt-ink) !important;
+  stroke: currentColor !important;
+  -webkit-text-fill-color: currentColor !important;
+  filter: none !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-search-trigger:hover {
+  background: #fff !important;
+  color: var(--lt-wine) !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+/* ==========================================================================
+   GLASSMORPHISM — translucent frosted surfaces over a vivid ambient scene.
+   The scene carries distinct color orbs so they show through the glass;
+   surfaces use low-opacity white + backdrop blur + a 1px glass edge.
+   Appended last so it wins over the near-opaque light layer above.
+   ========================================================================== */
+
+/* 1) Vivid ambient scene — the color the glass will reveal */
+:root[data-theme="light"] body.macos-portal {
+  --scene-bg:
+    radial-gradient(38% 42% at 6% 4%, rgba(214, 96, 148, .78) 0%, rgba(214, 96, 148, 0) 62%),
+    radial-gradient(42% 46% at 96% 92%, rgba(118, 70, 176, .6) 0%, rgba(118, 70, 176, 0) 60%),
+    radial-gradient(34% 36% at 88% 8%, rgba(246, 166, 110, .62) 0%, rgba(246, 166, 110, 0) 64%),
+    radial-gradient(40% 38% at 12% 96%, rgba(90, 140, 200, .5) 0%, rgba(90, 140, 200, 0) 62%),
+    linear-gradient(135deg, #d9c3d4 0%, #c9d0e6 48%, #e6cdd6 100%) !important;
+  --orb-a: radial-gradient(circle, rgba(214,96,148,.55) 0%, rgba(214,96,148,0) 70%) !important;
+  --orb-b: radial-gradient(circle, rgba(118,70,176,.45) 0%, rgba(118,70,176,0) 70%) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .portal-scene,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .portal-scene--macos {
+  background: var(--scene-bg) !important;
+}
+
+/* 2) Window — near-clear so the vivid scene reaches the nav glass */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-window {
+  background: linear-gradient(150deg, rgba(255,255,255,.1) 0%, rgba(255,255,255,.05) 46%, rgba(255,255,255,.09) 100%) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.3) !important;
+  backdrop-filter: blur(8px) saturate(1.3) !important;
+  border: 1px solid rgba(255,255,255,.4) !important;
+  box-shadow: 0 36px 84px -32px rgba(60,30,70,.4), inset 0 1px 0 rgba(255,255,255,.6) !important;
+}
+
+/* 3) Sidebar / topbar / titlebar — iOS-style frosted glass over the scene:
+      translucent white + blur + a hairline edge + a soft light sheen */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-titlebar {
+  background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.14) 100%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.6) !important;
+  backdrop-filter: blur(20px) saturate(1.6) !important;
+  border-color: rgba(255,255,255,.45) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar {
+  border-right: 1px solid rgba(255,255,255,.5) !important;
+}
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .topbar,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .macos-titlebar {
+  border-bottom: 1px solid rgba(255,255,255,.5) !important;
+}
+
+/* 4) Cards / panels — frosted glass with a subtle 1px edge */
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .panel,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .stat-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .room-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-stat-card,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-panel,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .mac-collapse,
+:root[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .table-wrap {
+  background: linear-gradient(160deg, rgba(255,255,255,.28) 0%, rgba(255,255,255,.16) 100%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.4) !important;
+  backdrop-filter: blur(14px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.35) !important;
+  box-shadow: 0 10px 30px -16px rgba(60,30,70,.28) !important;
+}
+
+/* ===== Command palette — iOS frosted glass (translucent), dark ink text ===== */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette {
+  background: linear-gradient(160deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.32) 100%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.6) !important;
+  backdrop-filter: blur(24px) saturate(1.6) !important;
+  border: 1px solid rgba(255,255,255,.6) !important;
+  box-shadow: 0 32px 70px -30px rgba(60,30,70,.45) !important;
+  color: #2f262c !important;
+  -webkit-text-fill-color: #2f262c !important;
+}
+/* Backdrop dim, but let the scene read through */
+html[data-theme="light"] body.macos-portal .quick-palette-backdrop {
+  background: rgba(40,20,35,.28) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
+}
+/* Input row */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-input-row {
+  border-bottom-color: rgba(122,39,68,.14) !important;
+  color: #6b6d78 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-input-row input {
+  color: #1e171c !important;
+  -webkit-text-fill-color: #1e171c !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-input-row input::placeholder {
+  color: #8a7a82 !important;
+  -webkit-text-fill-color: #8a7a82 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-esc {
+  background: rgba(122,39,68,.08) !important;
+  color: #6b6d78 !important;
+  -webkit-text-fill-color: #6b6d78 !important;
+}
+/* Group labels + footer */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-group,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-foot {
+  color: #7b6d75 !important;
+  -webkit-text-fill-color: #7b6d75 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-foot {
+  border-top-color: rgba(122,39,68,.12) !important;
+}
+/* Items — ink text, frosted hover */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-item {
+  color: #2f262c !important;
+  -webkit-text-fill-color: #2f262c !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-item:hover,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-item.selected {
+  background: rgba(122,39,68,.1) !important;
+  color: #7a2744 !important;
+  -webkit-text-fill-color: #7a2744 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-item-icon {
+  background: rgba(122,39,68,.1) !important;
+  color: #7a2744 !important;
+  -webkit-text-fill-color: #7a2744 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-item-enter {
+  color: #9c9295 !important;
+  -webkit-text-fill-color: #9c9295 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .quick-palette-empty {
+  color: #7b6d75 !important;
+  -webkit-text-fill-color: #7b6d75 !important;
+}
+
+/* Final: palette glass — highest specificity, explicit background-color */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #quick-palette .quick-palette {
+  background: linear-gradient(160deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.32) 100%) !important;
+  background-color: rgba(255,255,255,.4) !important;
+}
+
+/* Palette search input — transparent, blends into the frosted glass */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #quick-palette .quick-palette-input-row input {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: #1e171c !important;
+  -webkit-text-fill-color: #1e171c !important;
+  font-size: 14px !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #quick-palette .quick-palette-input-row input::placeholder {
+  color: #8a7a82 !important;
+  -webkit-text-fill-color: #8a7a82 !important;
+}
+
+/* Reports page — fix KPI icon glyphs + donut caption contrast */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi-icon,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi-icon.wine,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi-icon.green,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi-icon.coral,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .report-kpi-icon.mauve {
+  background: #762a42 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+}
+/* Donut center caption — dark ink on the light glass donut hole */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-caption {
+  fill: #6b6d78 !important;
+  color: #6b6d78 !important;
+  -webkit-text-fill-color: #6b6d78 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .donut-value {
+  fill: #1e171c !important;
+}
+
+/* Tenant initials badge — a proper circular wine badge, not bare text */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .tiny-avatar {
+  background: #762a42 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border-radius: 50% !important;
+  width: 26px !important;
+  height: 26px !important;
+  font-size: 9px !important;
+  font-weight: 600 !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .tenant-cell {
+  gap: 10px !important;
+}
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .tenant-cell strong {
+  color: #1e171c !important;
+  font-size: 10px !important;
+}
+
+/* ===== Mobile fix: sidebar must be off-canvas by default, slide in when opened ===== */
+@media (max-width: 900px) {
+  /* Off-canvas by default — beat the desktop translate(0)!important */
+  html[data-theme="light"] body.macos-portal.macos-portal .macos-window .sidebar {
+    position: fixed !important;
+    inset: 0 auto 0 0 !important;
+    width: min(280px, 86vw) !important;
+    z-index: 40 !important;
+    transform: translateX(-102%) !important;
+    transition: transform .22s ease !important;
+    box-shadow: 12px 0 40px -20px rgba(0,0,0,.5) !important;
+  }
+  /* Slide in when opened */
+  html[data-theme="light"] body.macos-portal.macos-portal .macos-window .sidebar.open,
+  html[data-theme="light"] body.macos-portal.macos-portal.nav-open .macos-window .sidebar {
+    transform: translateX(0) !important;
+  }
+  /* Menu button visible on mobile */
+  html[data-theme="light"] body.macos-portal .mobile-menu { display: inline-flex !important; }
+  /* Portal shell full width — no sidebar column */
+  html[data-theme="light"] body.macos-portal.macos-portal .macos-window .portal-shell {
+    grid-template-columns: 1fr !important;
+  }
+  /* Show titlebar + topbar properly */
+  html[data-theme="light"] body.macos-portal .macos-window .macos-titlebar { display: flex !important; }
+  /* Content full width, no clipping */
+  html[data-theme="light"] body.macos-portal .macos-window .page-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow-x: hidden !important;
+  }
+}
+
+/* ===== All popups share the search palette's frosted-glass design ===== */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #modal-backdrop .modal-panel,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .account-menu,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .sidebar-tooltip {
+  background: linear-gradient(160deg, rgba(255,255,255,.5) 0%, rgba(255,255,255,.32) 100%) !important;
+  background-color: rgba(255,255,255,.4) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(1.4) !important;
+  backdrop-filter: blur(22px) saturate(1.4) !important;
+  border: 1px solid rgba(255,255,255,.55) !important;
+  box-shadow: 0 28px 64px -28px rgba(74,26,48,.35) !important;
+  color: #2f262c !important;
+  -webkit-text-fill-color: #2f262c !important;
+}
+/* Modal backdrop — same soft dim as the palette backdrop */
+html[data-theme="light"] body.macos-portal.macos-portal #modal-backdrop {
+  background: rgba(40,20,35,.28) !important;
+  -webkit-backdrop-filter: blur(3px) !important;
+  backdrop-filter: blur(3px) !important;
+}
+/* Modal close + headings readable on the glass */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .modal-close,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #modal-title,
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal .modal-intro {
+  color: #2f262c !important;
+  -webkit-text-fill-color: #2f262c !important;
+}
+/* Align palette border to the shared popup glass edge */
+html[data-theme="light"] body.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal.macos-portal #quick-palette .quick-palette {
+  border: 1px solid rgba(255,255,255,.55) !important;
+}
+
+/* ===== Avatar photos must be clipped to the avatar circle, not the sidebar =====
+   .avatar-image is position:absolute; without a positioned parent it resolves
+   against .sidebar (position:relative) and stretches across the whole rail. */
+.avatar,
+.top-avatar,
+[data-avatar-slot],
+.avatar-xl,
+#mini-avatar,
+#top-avatar,
+#profile-photo-preview {
+  position: relative !important;
+}
+.avatar-image {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  border-radius: inherit !important;
+}
+
+/* ===== Tenant Digital ID / sign-in QR card ===== */
+.digital-id-layout { align-items: start; }
+.digital-id-card { display: flex; justify-content: center; padding: 6px 0 2px; }
+.digital-id-card img {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px -22px rgba(74, 26, 48, .5);
+}
+.digital-id-card--large img { max-width: 720px; }
+.digital-id-note { margin-top: 12px; }
+

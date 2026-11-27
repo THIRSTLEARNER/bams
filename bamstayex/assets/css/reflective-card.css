@@ -1,0 +1,244 @@
+/* ReflectiveCard — vanilla port of the React Bits component. */
+.reflective-card {
+  --rc-base: #2a2227;
+  --rc-shadow: 0 22px 44px -20px rgba(0, 0, 0, .7), 0 6px 16px -8px rgba(61, 22, 40, .4);
+  --rc-ink: #f2e9ed;
+  --rc-muted: rgba(232, 216, 223, .68);
+  --rc-rim: rgba(233, 189, 208, .14);
+  --rc-rim-highlight: rgba(255, 255, 255, .09);
+  position: relative;
+  box-sizing: border-box;
+  width: var(--rc-width, 320px);
+  height: var(--rc-height, 500px);
+  max-width: 100%;
+  perspective: 900px;
+  color: var(--rc-ink);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.reflective-card--light {
+  --rc-base: #e7e7ea;
+  --rc-shadow: 0 22px 44px -22px rgba(24, 24, 27, .3), 0 6px 16px -10px rgba(24, 24, 27, .16);
+  --rc-ink: #18181b;
+  --rc-muted: rgba(24, 24, 27, .62);
+  --rc-rim: rgba(24, 24, 27, .1);
+  --rc-rim-highlight: rgba(255, 255, 255, .8);
+}
+.reflective-card--no-webgl .reflective-card__body {
+  background: linear-gradient(145deg, #3a3644 0%, #1d1c22 55%, #2b2733 100%);
+}
+.reflective-card--light.reflective-card--no-webgl .reflective-card__body {
+  background: linear-gradient(145deg, #fff 0%, #d8d8dd 55%, #f0f0f3 100%);
+}
+.reflective-card__body {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--rc-radius, 24px);
+  background: var(--rc-base);
+  box-shadow: var(--rc-shadow);
+  transform: translate3d(0, var(--rc-lift, 0px), 0) rotateX(var(--rc-rotate-x, 0deg)) rotateY(var(--rc-rotate-y, 0deg));
+  opacity: var(--rc-presence, 1);
+  isolation: isolate;
+  will-change: transform;
+}
+.reflective-card__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+}
+.reflective-card__content {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+}
+.reflective-card.is-flipped .reflective-card__content {
+  transform: rotateY(180deg);
+}
+.reflective-card__face {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--rc-pad, 18px);
+  display: flex;
+  flex-direction: column;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.reflective-card__back {
+  transform: rotateY(180deg);
+}
+.reflective-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11px;
+  line-height: 18px;
+}
+.reflective-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--rc-ink);
+}
+.reflective-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: auto;
+  color: var(--rc-muted);
+}
+.reflective-card__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+.reflective-card__identity {
+  margin-top: auto;
+}
+.reflective-card__name {
+  margin: 0;
+  color: var(--rc-ink);
+  font: 600 25px/1.15 "Playfair Display", Georgia, serif;
+  letter-spacing: -.02em;
+}
+.reflective-card__role {
+  margin: 4px 0 0;
+  color: var(--rc-muted);
+  font: 400 12px/1.4 Poppins, sans-serif;
+}
+.reflective-card__footer {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+}
+.reflective-card__id {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+.reflective-card__label {
+  color: var(--rc-muted);
+  font: 500 10px/1.3 Poppins, sans-serif;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.reflective-card__value {
+  overflow: hidden;
+  color: var(--rc-ink);
+  font: 500 14px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reflective-card__media {
+  display: none;
+}
+.reflective-card__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--rc-rim), inset 0 1px 0 var(--rc-rim-highlight);
+  pointer-events: none;
+}
+/* Digital ID face content */
+.rc-portrait {
+  width: 112px;
+  height: 112px;
+  margin: 16px auto 4px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, .1);
+  background-size: cover;
+  background-position: center;
+  border: 2px solid rgba(255, 255, 255, .35);
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .7);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.rc-portrait span {
+  color: var(--rc-ink);
+  font: 600 34px/1 "Playfair Display", Georgia, serif;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .6);
+}
+.rc-qr-wrap {
+  display: grid;
+  place-items: center;
+  margin: 16px auto 6px;
+  padding: 10px;
+  width: 176px;
+  height: 176px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .95);
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, .75);
+}
+.rc-qr-code {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.qr-showcase {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #fff;
+  border-radius: 16px;
+}
+.qr-showcase img {
+  display: block;
+  width: min(100%, 320px);
+  height: auto;
+}
+.rc-id-image {
+  width: 100%;
+  height: auto;
+  max-height: 62%;
+  object-fit: contain;
+  border-radius: 12px;
+}
+.rc-emergency-title {
+  margin: 0 0 4px;
+  color: var(--rc-ink);
+  font: 600 24px/1.1 "Playfair Display", Georgia, serif;
+}
+.rc-emergency-copy {
+  margin: 0 0 18px;
+  color: var(--rc-muted);
+  font: 400 11px/1.5 Poppins, sans-serif;
+}
+.rc-emergency-item { margin-bottom: 14px; }
+.rc-emergency-item strong {
+  display: block;
+  color: var(--rc-ink);
+  font: 600 14px/1.35 Poppins, sans-serif;
+  overflow-wrap: anywhere;
+}
+.rc-emergency-foot {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--rc-rim);
+  color: var(--rc-muted);
+  font: 400 9px/1.5 Poppins, sans-serif;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reflective-card__content { transition: none; }
+  .reflective-card__body { transform: none !important; }
+}

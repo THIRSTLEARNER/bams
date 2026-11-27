@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  php:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: sqlite3, pdo_sqlite, mbstring, openssl, fileinfo, curl, gd
+          coverage: none
+
+      - name: Composer install
+        run: composer install --no-interaction --no-progress
+
+      - name: Lint every PHP file
+        run: |
+          set -euo pipefail
+          find . -type f \( -name '*.php' -o -name '*.blade.php' \) \
+            -not -path './vendor/*' -not -path './node_modules/*' -not -path './.agents/*' \
+            -print0 | xargs -0 -n1 php -l > /dev/null
+          echo "All PHP files passed php -l"
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit --no-coverage
+
+  assets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build and verify public assets
+        run: |
+          set -euo pipefail
+          npm run build
+          node tools/verify-current-site.mjs | tee verify.json
+          node -e "
+            const fs = require('fs');
+            const out = JSON.parse(fs.readFileSync('verify.json', 'utf8'));
+            if (out.missingCount !== 0) {
+              console.error('Missing CSS classes after rebuild:', out.missing);
+              process.exit(1);
+            }
+            console.log('Public CSS covers every class used in markup.');
+          "

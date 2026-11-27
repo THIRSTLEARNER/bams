@@ -1,0 +1,20 @@
+ALTER TABLE registration_requests
+  MODIFY COLUMN status ENUM('awaiting_deposit', 'pending', 'converted', 'closed', 'declined', 'expired') NOT NULL DEFAULT 'pending',
+  ADD COLUMN deposit_payment_code VARCHAR(40) NULL AFTER preferred_bedspace,
+  ADD COLUMN deposit_payment_token_hash CHAR(64) NULL AFTER deposit_payment_code,
+  ADD COLUMN deposit_hold_expires_at DATETIME NULL AFTER deposit_payment_token_hash,
+  ADD COLUMN deposit_payment_reference VARCHAR(100) NULL AFTER deposit_hold_expires_at,
+  ADD COLUMN deposit_payment_submitted_at DATETIME NULL AFTER deposit_payment_reference,
+  ADD COLUMN deposit_verified_at DATETIME NULL AFTER deposit_payment_submitted_at,
+  ADD COLUMN deposit_verified_by BIGINT UNSIGNED NULL AFTER deposit_verified_at,
+  ADD COLUMN deposit_receipt_number VARCHAR(40) NULL AFTER deposit_verified_by,
+  ADD COLUMN deposit_email_status ENUM('not_sent', 'sending', 'sent', 'failed') NOT NULL DEFAULT 'not_sent' AFTER deposit_receipt_number,
+  ADD COLUMN deposit_email_attempted_at DATETIME NULL AFTER deposit_email_status,
+  ADD COLUMN deposit_email_sent_at DATETIME NULL AFTER deposit_email_attempted_at,
+  ADD CONSTRAINT registration_requests_deposit_reviewer_fk
+    FOREIGN KEY (deposit_verified_by) REFERENCES admin_users (id),
+  ADD UNIQUE KEY registration_requests_deposit_code_unique (deposit_payment_code),
+  ADD UNIQUE KEY registration_requests_deposit_reference_unique (deposit_payment_reference),
+  ADD UNIQUE KEY registration_requests_deposit_receipt_unique (deposit_receipt_number),
+  ADD INDEX registration_requests_bed_hold_idx (preferred_bedspace, status, deposit_hold_expires_at),
+  ADD INDEX registration_requests_payment_email_idx (status, deposit_email_status);

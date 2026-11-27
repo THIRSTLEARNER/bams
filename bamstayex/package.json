@@ -1,0 +1,24 @@
+{
+    "name": "bamstay-browser-assets",
+    "private": true,
+    "dependencies": {
+        "jsqr": "1.4.0"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.3.5",
+        "esbuild": "^0.20.2",
+        "gsap": "^3.12.5",
+        "terser": "^5.51.2",
+        "three": "^0.160.0"
+    },
+    "scripts": {
+        "build": "npm run build:css && npm run build:dashboard-css && npm run build:js && npm run build:hero && npm run build:features && npm run build:reflective",
+        "build:css": "tailwindcss -i assets/css/tailwind.input.css -o assets/css/current-site.css --minify",
+        "build:dashboard-css": "tailwindcss -i assets/css/dashboard-tailwind.input.css -o assets/css/dashboard-tailwind.css --minify",
+        "build:js": "terser assets/js/dashboard.js --compress --mangle --comments false --output assets/js/dashboard.min.js",
+        "build:hero": "esbuild assets/js/hero-slider.src.js --bundle --minify --format=iife --target=es2018 --outfile=assets/js/hero-slider.js",
+        "build:features": "esbuild assets/js/feature-slider.src.js --bundle --minify --format=iife --target=es2018 --outfile=assets/js/feature-slider.js",
+        "build:reflective": "esbuild assets/js/reflective-card.src.js --bundle --minify --format=iife --global-name=BamstayReflectiveCard --target=es2018 --outfile=assets/js/reflective-card.js",
+        "verify:css": "node tools/verify-current-site.mjs"
+    }
+}

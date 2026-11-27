@@ -1,0 +1,196 @@
+/* Tailwind v4 source for the public landing page.
+   Rebuild: npx @tailwindcss/cli -i assets/css/tailwind.input.css -o assets/css/current-site.css --minify
+   Only the utilities actually used across index.php + partials/*.php + assets/js get compiled. */
+@import "tailwindcss" source(none);
+
+/* Scan only the landing-page surface: head, navbar, sections, modals,
+   chatbot and its scripts. Everything else (.agents, vendor, storage,
+   dashboard markup, config) is irrelevant to this stylesheet. */
+@source "../../partials";
+@source "../../index.php";
+@source "../../assets/js/site.js";
+@source "../../assets/js/chatbot.js";
+
+@theme inline {
+    --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+    --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --default-font-family: "Poppins", system-ui, -apple-system, sans-serif;
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary-deep: var(--primary-deep);
+    --color-primary-hover: var(--primary-hover);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-cream: var(--cream);
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+    --color-sidebar: var(--sidebar);
+    --color-sidebar-foreground: var(--sidebar-foreground);
+    --color-sidebar-primary: var(--sidebar-primary);
+    --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+    --color-sidebar-accent: var(--sidebar-accent);
+    --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+    --color-sidebar-border: var(--sidebar-border);
+    --color-sidebar-ring: var(--sidebar-ring);
+    --shadow-soft: var(--shadow-soft);
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 4px);
+    --radius-2xl: calc(var(--radius) + 8px);
+    --radius-3xl: calc(var(--radius) + 12px);
+}
+
+:root {
+    --radius: 1rem;
+    --background: oklch(98.5% .006 20);
+    --foreground: oklch(26% .015 330);
+    --card: oklch(100% 0 0);
+    --card-foreground: oklch(26% .015 330);
+    --popover: oklch(100% 0 0);
+    --popover-foreground: oklch(26% .015 330);
+    --primary: oklch(38% .13 5);
+    --primary-foreground: oklch(99% .004 20);
+    --primary-deep: oklch(28% .09 5);
+    --primary-hover: oklch(33% .12 5);
+    --secondary: oklch(95% .02 355);
+    --secondary-foreground: oklch(38% .13 5);
+    --muted: oklch(95.5% .012 20);
+    --muted-foreground: oklch(52% .015 340);
+    --accent: oklch(95% .02 355);
+    --accent-foreground: oklch(38% .13 5);
+    --destructive: oklch(57.7% .2 27);
+    --destructive-foreground: oklch(99% 0 0);
+    --success: oklch(55% .12 155);
+    --warning: oklch(67% .13 75);
+    --border: oklch(91% .012 350);
+    --input: oklch(91% .012 350);
+    --ring: oklch(38% .13 5);
+    --cream: oklch(96.5% .012 50);
+    --chart-1: oklch(64.6% .222 41.116);
+    --chart-2: oklch(60% .118 184.704);
+    --chart-3: oklch(39.8% .07 227.392);
+    --chart-4: oklch(82.8% .189 84.429);
+    --chart-5: oklch(76.9% .188 70.08);
+    --sidebar: oklch(98.4% .003 247.858);
+    --sidebar-foreground: oklch(12.9% .042 264.695);
+    --sidebar-primary: oklch(20.8% .042 265.755);
+    --sidebar-primary-foreground: oklch(98.4% .003 247.858);
+    --sidebar-accent: oklch(96.8% .007 247.896);
+    --sidebar-accent-foreground: oklch(20.8% .042 265.755);
+    --sidebar-border: oklch(92.9% .013 255.508);
+    --sidebar-ring: oklch(70.4% .04 256.788);
+    --shadow-soft: 0 18px 40px -24px var(--primary-deep);
+}
+
+@supports (color: color-mix(in lab, red, red)) {
+    :root {
+        --shadow-soft: 0 18px 40px -24px color-mix(in oklab, var(--primary-deep) 35%, transparent);
+    }
+}
+
+/* Custom properties the landing stylesheet (site.css) reads directly. */
+:root {
+    --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+    --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+@layer base {
+    body {
+        background-color: var(--background);
+        color: var(--foreground);
+        font-family: var(--font-sans);
+    }
+
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 5rem; }
+    h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -.01em; font-weight: 500; }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, ::before, ::after { transition: none !important; animation: none !important; }
+    }
+}
+
+/* Custom component classes used by the landing markup (btn-*, blob). */
+@layer components {
+    .btn-light {
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        background: var(--cream);
+        color: var(--primary-deep);
+        border-radius: 9999px;
+        justify-content: center;
+        align-items: center;
+        gap: .5rem;
+        padding: .7rem 1.5rem;
+        font-size: .75rem;
+        font-weight: 500;
+        transition: opacity .2s;
+        display: inline-flex;
+    }
+
+    .btn-light:hover { opacity: .9; }
+    .btn-light:focus-visible { outline: 2px solid var(--primary-foreground); outline-offset: 3px; }
+
+    .btn-outline {
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        border: 1px solid var(--primary);
+        color: var(--primary);
+        border-radius: 9999px;
+        justify-content: center;
+        align-items: center;
+        gap: .5rem;
+        padding: .7rem 1.5rem;
+        font-size: .75rem;
+        font-weight: 500;
+        transition: background .2s;
+        display: inline-flex;
+    }
+
+    .btn-outline:hover { background: var(--secondary); }
+    .btn-outline:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+    .btn-primary {
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border-radius: 9999px;
+        justify-content: center;
+        align-items: center;
+        gap: .5rem;
+        padding: .7rem 1.5rem;
+        font-size: .75rem;
+        font-weight: 500;
+        transition: background .2s;
+        display: inline-flex;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+
+    .blob { border-radius: 58% 42% 55% 45%/48% 55% 45% 52%; }
+}
